@@ -1,7 +1,7 @@
 ---
 type: Playbook
 callsign: PLY-NPM-COMMISSIONING
-date: 2026-11-25
+date: 2026-11-26
 ---
 
 # The npm Commissioning Playbook
@@ -32,24 +32,25 @@ That is still why a new scope — not a new unscoped name — is the way the fam
 grows: **a scope owns a namespace, so a new product never races the world for a
 name.**
 
-## Where this location stands — measured 2026-11-25
+## Where this location stands — measured 2026-11-25, revisited 2026-11-26
 
 The shapes above are general; this is the one location, as it is. Each row is a
-lookup or a screen, the ✓ rows were checked, and the row marked ⸮ is the one no
-lookup can answer.
+lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 
 | Thing | State |
 |---|---|
-| the scope `@polyvis` | ✓ claimed, and nothing published under it |
-| who owns it | ⸮ the login answers `pjsgloam`; whether `polyvis` is an org or a user scope is unverified from outside |
+| the scope `@polyvis` | ✓ claimed as an **organisation**; nothing published *under the scope* — `amalfa` is unscoped |
+| who owns it | ✓ the org page, 2026-11-26: one package (`amalfa`) and **one member** (`pjsgloam`) |
 | this tree's packages | ☐ none published; every name still free |
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
 | this machine's login | ✓ `pjsgloam`; `npm login` prompts for the fingerprint and succeeds |
 
-◆ The ⸮ row is read from the UI while logged in, and until then it is not a
-fact. The ☐ rows under *this tree's packages* are what make the first publish a
+◆ The org row is a **screen, not a lookup**: no registry field distinguishes an
+organisation from a user scope, and npmjs.com refuses an unauthenticated probe
+(403, Cloudflare) — so it was read from the page while logged in, and it had to
+be. The ☐ rows under *this tree's packages* are what make the first publish a
 human's job.
 
 ## The principle — commission the scope, then the first package, then the pipeline
@@ -127,16 +128,25 @@ Three costs, and the third is why it happens **before the first publish**:
 - **package ownership moves** into the org;
 - the move is **irreversible**.
 
-**What the move leaves in the registry**, measured 2026-11-25 on an account that
-took the path: the top-level maintainer field carries the **new** username, every
-version snapshot keeps the **old** one, and `text=maintainer:<oldname>` returns
+**What the move leaves in the registry**, measured 2026-11-25 on this location,
+which took the path: the top-level maintainer field carries the **new** username,
+every version snapshot keeps the **old** one, and `text=maintainer:<oldname>` returns
 nothing. Nothing was republished. The old name survives inside the packument's
 history and nowhere else — which makes that history the only rename-proof witness
 the registry keeps.
 
+**Which is to say the registry cannot tell you what you have.** A rename and a
+user→org move leave the *same* two fields — `maintainers` new, `_npmUser` old —
+so the packument reports that something moved, never what. **Measured
+2026-11-26 on the page:** `polyvis` is an **organisation**, holding one package
+(`amalfa`) and one member (`pjsgloam`). The move is done, and irreversible, on the
+safe side of the first publish — which is the order this playbook asks for.
+
 A user's scope cannot be *shared* with a second human; an org's membership can.
 That is the whole reason to make the move, and it is a bus-factor decision, not
-a naming one.
+a naming one. ◆ **The move buys the capability, not the second human.** One
+member recovers no better than a user scope did; the org only makes adding the
+second trivial, and until then the bus factor is still one.
 
 ## Getting back in — the second factor, and losing it
 
@@ -208,11 +218,15 @@ the whole set came from one regeneration* — never *whether it still works*. A
 lone survivor of a superseded set is therefore the worst case: plausible,
 unverifiable, and dead, since regenerating voids every earlier code.
 
-**Measured 2026-11-25:** the vault held one code — a spare, of unknown vintage.
 The rule that follows is *a set is trusted by provenance, not by preservation*:
 regenerate, store the whole set at the moment it is produced, and **delete the
 survivor** rather than keep it beside the new one. An older code adds no
 recoverability, only the appearance of it.
+
+**Measured 2026-11-25:** the vault held one code — a spare of unknown vintage,
+which is the worst case above. It was regenerated that day and stored whole: five
+codes from one regeneration, the survivor deleted. The count is worth having only
+because one regeneration produced all five.
 
 **Link the GitHub account.** npm's recovery documentation names it as the
 verification shortcut, and it is two minutes
