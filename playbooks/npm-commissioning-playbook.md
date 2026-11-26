@@ -45,7 +45,7 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
-| this machine's login | ✓ `pjsgloam`; `npm login` prompts for the fingerprint and succeeds |
+| this machine's login | ✓ on 2026-11-25 `pjsgloam`, one fingerprint; **re-read 2026-11-26: `npm whoami` answers 401** — no credential is stored now, so a publish starts with `npm login` |
 
 ◆ The org row is a **screen, not a lookup**: no registry field distinguishes an
 organisation from a user scope, and npmjs.com refuses an unauthenticated probe
@@ -287,6 +287,27 @@ or team membership. It cannot be lifted early. So the order is: recover → add 
 second factor → let the hold expire → *then* create the org, because the org
 migration is a membership change and the first publish is a publish.
 
+**The end of the hold is known by arithmetic, and by nothing else.** No CLI verb
+reports it. The account page carries the notice, but the countdown's only other
+witness is *when the code was used* — a past fact the account does not hand back,
+and the one thing clause 3 of the base protocol forbids relying on. So **record
+the timestamp in the act**: recovery is one line in the day's note, and the
+expiry is start + 72h. A hold with no recorded start is a wait with no end — and
+the next thing anyone does is test it by publishing.
+
+**`npm publish --dry-run` is not that test.** It packs a tarball locally and
+never PUTs, so it cannot see the hold and reports success: a clean dry run is
+evidence about the package, never about the permission. The only functional
+probes are the three operations the hold blocks, and each one has a side effect
+where it succeeds. So you do not probe; you sequence.
+
+◆ **No code used, no clock running.** The hold begins with a *recovery-code*
+login, not with any login — an account let in by its authenticator has nothing to
+wait out. Measured 2026-11-26: nothing recorded here used a code, the login prompt
+here is the fingerprint, and the org page shows no hold — so this location is
+waiting on no timer, and the first publish is gated on the package, not the
+calendar.
+
 ### Do not escape by making a new account
 
 The username exists, so a fresh org would need a different *name*. And an org's
@@ -345,7 +366,14 @@ Then Settings → **Publishing access** → require 2FA and disallow tokens.
 
 ## Verification
 
+A publish begins one step before its own command: `npm whoami` answers who this
+machine is, and a `401` is a fact about the machine rather than about the scope
+(measured 2026-11-26 on a machine whose login the day before had answered
+`pjsgloam`). The BOOTSTRAP publish is a human's act from a machine that is
+logged in *now*.
+
 ```sh
+npm whoami                                   # before the first one: who is this machine
 npm view @<scope>/<pkg> version              # is the version there
 npm view @<scope>/<pkg> dist-tags --json     # which tag it landed on
 just release-status                          # the sequence's own reading
@@ -366,7 +394,7 @@ just release-status                          # the sequence's own reading
 | a token stops being able to publish, or to configure anything | the bypass-2FA deprecation: management from Aug 2026, direct publish from about Jan 2027, per its schedule | OIDC for CI; interactive 2FA for anything that configures |
 | a 2FA setup QR that no authenticator app accepts | it is a FIDO cross-device handoff, not a TOTP seed | scan it with the phone's camera, or use the recovery codes |
 | adding a key says "device registration failed" | the ceremony was abandoned, or that key is already registered | one ceremony to completion; a key cannot be registered twice |
-| the maintainer search returns nothing | a rename or migration rewrote the field — not an absent account | read the packument's `maintainers` against a version's `_npmUser` |
+| the maintainer search returns nothing | a rename or migration rewrote the field — not an absent account | read the packument's `maintainers` against a version's `_npmUser`; **both are rewritten by either move, so they say *that* something moved, never which — the org page says which** |
 
 ## Related
 
