@@ -430,8 +430,8 @@ describe("launcher — fzf spawn wiring (non-interactive smoke)", () => {
 
   // **A precondition SKIPS; it does not fail.** This test used to assert
   // presence, so a runner without fzf reported a build failure for a fact about
-  // the machine — and the release gate's first run died on it (2026-11-30,
-  // td-e0079f). The launcher itself prints a clean error when fzf is missing;
+  // the machine — and the release gate's first run died on it (2026-11-30).
+  // The launcher itself prints a clean error when fzf is missing;
   // the gate's job is to report the missing tool, not to redden the release.
   test.skipIf(!fzfOnPath)("fzf on PATH (precondition for the launcher)", () => {
     expect(fzfOnPath).toBe(true);

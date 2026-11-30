@@ -69,8 +69,8 @@ jobs:
       # runtime deps of the launcher (the picker spawns one, the shortlist is
       # sourced from the other), and `scripts/cahier-math.ts` shells to `pandoc`
       # for the maths ladder's first stage. A runner has none of the three, so
-      # the gate's first ever run failed 51 tests for want of them (2026-11-30,
-      # td-e0079f). Installed here rather than guarded in the tests: the gate
+      # the gate's first ever run failed 51 tests for want of them (2026-11-30).
+      # Installed here rather than guarded in the tests: the gate
       # should test what the operator's machine tests.
       - name: the suite's tools
         run: |

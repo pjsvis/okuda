@@ -430,7 +430,7 @@ describe("herdr-theme — every flag reaches the script", () => {
   // **`--from` a fixture, not the operator's theme.** The default source is
   // `~/.config/herdr-app/themes/atom-one-dark.json`, which exists on a machine
   // that has run Herdr and nowhere else — so both tests read an absent file on
-  // the release runner and JSON.parse("") threw (2026-11-30, td-e0079f). What
+  // the release runner and JSON.parse("") threw (2026-11-30). What
   // they claim is that the flags reach the script, and a committed source theme
   // tests exactly that without borrowing the machine.
   const SOURCE = join(import.meta.dir, "fixtures", "herdr-theme-source.json");
