@@ -65,6 +65,21 @@ jobs:
           install -m 755 "$RUNNER_TEMP/mermaid-to-md/scripts/mermaid-to-md.sh" "$HOME/.local/bin/mermaid-to-md"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      # **The suite's tools, named.** DEPENDENCIES.md declares `rg` and `fzf` as
+      # runtime deps of the launcher (the picker spawns one, the shortlist is
+      # sourced from the other), and `scripts/cahier-math.ts` shells to `pandoc`
+      # for the maths ladder's first stage. A runner has none of the three, so
+      # the gate's first ever run failed 51 tests for want of them (2026-11-30,
+      # td-e0079f). Installed here rather than guarded in the tests: the gate
+      # should test what the operator's machine tests.
+      - name: the suite's tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ripgrep fzf pandoc
+          rg --version | head -1
+          fzf --version
+          pandoc --version | head -1
+
       - run: bun install --frozen-lockfile
 
       - name: the suite

@@ -26,8 +26,9 @@ is a finding, not a gap in the table.
 | `diagram-describe` | — | Mermaid → prose via local LLM (BRF-DIAGRAM-DESCRIBE) | 2026-10-03 | — (the absent case is injected; no live proof) |
 | `chroma` | 2.27.0 (exact pin) | Code-fence colour — 16-colour class codes (BRF-FENCE-COLOUR) | 2026-10-22 | `tests/fence-colour.test.ts` (pin + bytes), `colour-smoke.sh` |
 | `Google Chrome` | 153.0.8010.53 | The paper rung — headless `--print-to-pdf` (`just pdf`) | 2026-10-09 | `just pdf` |
-| `fzf` | 0.73.1 (macOS) · 0.74.5 (Linux) | Fuzzy picker — runtime dep of the `gloam` launcher (both modes) | 2026-10-22 | `search-smoke.sh` |
-| `rg` | 15.1.0 (macOS) · 15.2.0 (Linux) | Source for both `gloam` picker modes — file list, body shortlist, registry prefilter | 2026-10-22 | `search-smoke.sh` |
+| `fzf` | 0.73.1 (macOS) · 0.74.5 (Linux) | Fuzzy picker — runtime dep of the `gloam` launcher (both modes) | 2026-10-22 | `search-smoke.sh`; `release.yml` installs it on the runner |
+| `rg` | 15.1.0 (macOS) · 15.2.0 (Linux) | Source for both `gloam` picker modes — file list, body shortlist, registry prefilter | 2026-10-22 | `search-smoke.sh`; `release.yml` installs it on the runner |
+| `pandoc` | 3.11 (macOS) · apt (runner) | Stage 1 of the cahier maths ladder — `scripts/cahier-math.ts:33` shells to it; absent, the ladder degrades to the glyph table | 2026-11-30 | `release.yml` installs it; `tests/cahier-math.test.ts` "a fraction becomes real MathML" asserts stage 1's answer — **this row was absent when the release gate first ran and 6 maths tests failed for want of the tool it never named** (td-e0079f) |
 | `fd` | 10.4.2 | ~~File finder — preferred by `gloam`~~ RETIRED from the launcher path (BRF-CONTENT-SHORTLIST) | 2026-08-27 | — (retired) |
 | `npm` | 11.19.1 (macOS) · 11.x on the runner (Node 24) | The publish path — `npm publish`, `npm view` (`PLY-PUBLISHING`) | 2026-11-25 | `release.yml` asserts the 11.5.1 floor **and exits 1 below it** — the assertion has not run: no tag has reached it |
 

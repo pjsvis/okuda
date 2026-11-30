@@ -1,0 +1,25 @@
+{
+  "name": "herdr-theme-fixture",
+  "background": "#111318",
+  "foreground": "#a8adb8",
+  "cursor": "#a8adb8",
+  "selection": "#2a2f3a",
+  "ansi": [
+    "#1c1f26",
+    "#e06c75",
+    "#98c379",
+    "#e5c07b",
+    "#61afef",
+    "#c678dd",
+    "#56b6c2",
+    "#abb2bf",
+    "#5c6370",
+    "#e06c75",
+    "#98c379",
+    "#e5c07b",
+    "#61afef",
+    "#c678dd",
+    "#56b6c2",
+    "#ffffff"
+  ]
+}

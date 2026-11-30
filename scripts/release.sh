@@ -87,6 +87,13 @@ cmd_preflight() {
   check "npm pack --dry-run --silent >/dev/null 2>&1" "okuda packs"
   check "( cd packages/testcard && npm pack --dry-run --silent >/dev/null 2>&1 )" "testcard packs"
 
+  # The suite, IN FULL. `just check` gates a subset (`scripts/gates.sh`: the
+  # markup gate alone is `tests/render.test.ts`), so a green `just check` is not
+  # evidence that `bun test` passes — measured 2026-11-30, when the first tag
+  # push was the first time the whole suite had run since 2026-11-25, and it was
+  # red on this machine. A tag is permanent; the suite is cheap.
+  check "bun test >/dev/null 2>&1" "the suite passes (bun test, every file)"
+
   # The scope is the destination, and a name published out of it is permanent
   # (ADR-SCOPE-FAMILY-087). `just check` already refuses a committed manifest
   # under a foreign scope, but this is the path that ACTS on the name, so it

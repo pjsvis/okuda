@@ -426,9 +426,17 @@ describe("herdr-theme — every flag reaches the script", () => {
   // pinned the reference rung. `--install` still worked, because it is a boolean
   // read from `argv.includes`. A flag that is accepted and ignored is a knob
   // that lies, so the test runs the script rather than the parser.
+  //
+  // **`--from` a fixture, not the operator's theme.** The default source is
+  // `~/.config/herdr-app/themes/atom-one-dark.json`, which exists on a machine
+  // that has run Herdr and nowhere else — so both tests read an absent file on
+  // the release runner and JSON.parse("") threw (2026-11-30, td-e0079f). What
+  // they claim is that the flags reach the script, and a committed source theme
+  // tests exactly that without borrowing the machine.
+  const SOURCE = join(import.meta.dir, "fixtures", "herdr-theme-source.json");
   const run = (args: string[]) =>
     JSON.parse(
-      Bun.spawnSync(["bun", "scripts/herdr-theme.ts", ...args], {
+      Bun.spawnSync(["bun", "scripts/herdr-theme.ts", "--from", SOURCE, ...args], {
         stdout: "pipe",
         stderr: "pipe",
       }).stdout.toString(),

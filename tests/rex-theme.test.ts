@@ -84,6 +84,13 @@ describe("rex-theme — the pin is derived from the ladder", () => {
   });
 });
 
+/** `defaults` is the macOS preference reader `readThemes()` shells to; a Linux
+ *  runner has no plist to read, so the CLI test there asserts a refusal and calls
+ *  it the success case (2026-11-30, td-e0079f). Guarded on the tool, not on the
+ *  platform: the referent is the reader, and a host that has one deserves the
+ *  test. */
+const HAS_PLIST = Bun.spawnSync(["sh", "-c", "command -v defaults >/dev/null 2>&1"]).exitCode === 0;
+
 describe("rex-theme — refusals name the cause", () => {
   test("snapshot without a source theme refuses, because a stock palette is not in the plist", () => {
     const r = Bun.spawnSync(["bun", "scripts/rex-theme.ts", "8", "--variant", "snapshot"], {
@@ -103,7 +110,7 @@ describe("rex-theme — refusals name the cause", () => {
     expect(r.stderr.toString()).toContain("no rung 99");
   });
 
-  test("--plan writes nothing: the entry and the sequence go to stdout", () => {
+  test.skipIf(!HAS_PLIST)("--plan writes nothing: the entry and the sequence go to stdout", () => {
     const r = Bun.spawnSync(["bun", "scripts/rex-theme.ts", "8"], {
       stdout: "pipe",
       stderr: "pipe",
