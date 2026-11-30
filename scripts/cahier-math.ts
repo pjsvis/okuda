@@ -48,13 +48,26 @@ const RE_PANDOC_MARK = /ZQOKUDA(\d+)QZ/g;
 export function pandocMath(bodies: string[], bin: string = PANDOC_BIN): string[] | null {
   if (bodies.length === 0) return [];
   const fixture = bodies.map((b, i) => `ZQOKUDA${i}QZ $${b}$`).join("\n\n");
-  let html: string;
-  try {
-    const proc = Bun.spawnSync([bin, "-f", "markdown", "-t", "html"], {
+  // **Name the instrument: the extensions and the maths method, explicitly.**
+  // Both used to be the converter's defaults, and both are version-dependent —
+  // measured 2026-11-30, where apt's pandoc 3.7 answered a `-f markdown -t html`
+  // span with no MathML at all, so every answer degraded to the author's TeX and
+  // the gate's maths tests failed while this machine's pandoc 3.11 passed. A
+  // default is a claim about someone else's frame.
+  const args = (mathFlag: string) => [bin, "-f", "markdown+tex_math_dollars", "-t", "html", mathFlag];
+  const run = (mathFlag: string) =>
+    Bun.spawnSync(args(mathFlag), {
       stdin: new TextEncoder().encode(fixture),
       stdout: "pipe",
       stderr: "pipe",
     });
+
+  let html: string;
+  try {
+    // `--math-method` is the spelling from 3.8 on; `--mathml` is the older one,
+    // still accepted (with a deprecation warning) where the new one is unknown.
+    let proc = run("--math-method=mathml");
+    if (proc.exitCode !== 0) proc = run("--mathml");
     if (proc.exitCode !== 0) return null;
     html = proc.stdout.toString();
   } catch {
