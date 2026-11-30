@@ -125,7 +125,7 @@ runs the binary out of it.
 | trusted publisher refuses | workflow filename, repo, or owner does not match exactly | delete the config, recreate it, match character for character |
 | config silently gone | it expired — no successful publish within 2 days | recreate, publish promptly |
 | `cannot publish over…` | version already on the registry and no guard | the guard exists as of 2026-11-02; a version is immutable once published |
-| `npx @polyvis/okuda` installs an alpha | published without `--tag` | derived tag; check `just release-status` |
+| `npx @polyvis/okuda` installs an alpha | **the first publish**: npm sets `latest` whatever `--tag` says — derived tags cannot prevent it, as measured 2026-11-30 | `npm dist-tag rm <name> latest`; later versions follow their derived tag |
 | provenance missing | repo private, or published without OIDC | both must hold; verify the repo is public |
 | dist-tag permission refused | `--tag` treated as a dist-tag operation | enable *Allow npm dist-tag* on the trusted publisher |
 

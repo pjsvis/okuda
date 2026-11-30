@@ -39,9 +39,9 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 
 | Thing | State |
 |---|---|
-| the scope `@polyvis` | ✓ claimed as an **organisation**; nothing published *under the scope* — `amalfa` is unscoped |
+| the scope `@polyvis` | ✓ an **organisation**, and two packages now live under the scope — `@polyvis/okuda@0.1.0-alpha.1`, `@polyvis/testcard@0.1.0` |
 | who owns it | ✓ the org page, 2026-11-26: one package (`amalfa`) and **one member** (`pjsgloam`) |
-| this tree's packages | ☐ none published; both manifests wear the scope now (`@polyvis/okuda`, `@polyvis/testcard`), 2026-11-30 |
+| this tree's packages | ✓ **published 2026-11-30, BOOTSTRAP by hand** — okuda on `alpha`, testcard on `latest`; every name was free before it |
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
@@ -333,6 +333,16 @@ Per package, in the package's own `package.json`:
 5. Then **NORMAL**: tag → push → CI publishes under OIDC. No token to hold,
    nothing to rotate.
 
+**What the first one actually did, measured 2026-11-30.** The publish answered
+**202**, and the packument stayed 404 for nearly four minutes — so "the registry
+has never heard of it" was briefly the wrong reading of a successful publish. The
+instrument that settles it in that window is `npm access list packages @<scope>`,
+which listed both new packages while `npm view` still refused them. Then the
+`bin` question: the warning says *removed*, the packument says
+`bin: {okuda: bin/okuda.ts, gloam: bin/gloam.ts}` — only the leading `./` went.
+And `latest` was set to an alpha despite `--tag alpha`, which is the one claim in
+this playbook the first publish falsified; the failure table now says why.
+
 ## Setting up the trusted publisher
 
 npmjs.com → package → Settings → **Trusted publishing** → GitHub Actions:
@@ -403,7 +413,10 @@ the publish, which costs nothing to ask when the publish is the act you meant.
 | a token stops being able to publish, or to configure anything | the bypass-2FA deprecation: management from Aug 2026, direct publish from about Jan 2027, per its schedule | OIDC for CI; interactive 2FA for anything that configures |
 | a 2FA setup QR that no authenticator app accepts | it is a FIDO cross-device handoff, not a TOTP seed | scan it with the phone's camera, or use the recovery codes |
 | adding a key says "device registration failed" | the ceremony was abandoned, or that key is already registered | one ceremony to completion; a key cannot be registered twice |
-| `bin` entries look stripped after a publish | npm's `secureAndUnixifyPath` rewrites `./bin/x` to `bin/x` and reports it as *"was invalid and removed"* — the message lies, the entry survives | compare the `npm pack` tarball's `package.json` against the source, not against the warning |
+| `bin` entries look stripped after a publish | npm's `secureAndUnixifyPath` rewrites `./bin/x` to `bin/x` and reports it as *"was invalid and removed"* — the message lies, the entry survives | the published packument is the oracle: `0.1.0-alpha.1` carries `bin.{okuda,gloam}`, verified 2026-11-30 |
+| the **first** version of a package is an alpha but `latest` points at it | npm sets `latest` on a package's **first publish** whatever `--tag` says — the derived tag cannot prevent it | `npm dist-tag rm <name> latest`, so `npx` fails loudly instead of installing an alpha (measured 2026-11-30: `latest` and `alpha` both `0.1.0-alpha.1`) |
+| you published, and the registry 404s | npm answers **202** — *"being processed, may take a few minutes"* — so the packument lags the publish | `npm access list packages @<scope>` shows the package **before** the packument resolves; `npm view` answers once it does (measured 2026-11-30, up to four minutes) |
+| a `0.0.0-stage` version you never published | npm's own *"temporary package placeholder for staged publishing"*, minted during the auth handshake on a first publish | leave it: it belongs to the registry's staging mechanism, not to this tree |
 | the maintainer search returns nothing | a rename or migration rewrote the field — not an absent account | read the packument's `maintainers` against a version's `_npmUser`; **both are rewritten by either move, so they say *that* something moved, never which — the org page says which** |
 
 ## Related
