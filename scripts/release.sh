@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # release.sh — the publish path, in one place, so it is not remembered.
 #
-# Two packages ship from this repo: `okuda` (the viewer) and `@polyvis/testcard`
-# (the surface card, generated from scripts/tty-card.sh at pack time). They have
-# independent versions and independent dist-tags — the card is stable at 0.1.0
-# while okuda is an alpha — so the tag is always derived from each package's own
-# version, never passed in.
+# Two packages ship from this repo: `@polyvis/okuda` (the viewer) and
+# `@polyvis/testcard` (the surface card, generated from scripts/tty-card.sh at
+# pack time). They have independent versions and independent dist-tags — the
+# card is stable at 0.1.0 while okuda is an alpha — so the tag is always derived
+# from each package's own version, never passed in.
 #
 # The two orders, and when each applies:
 #
@@ -31,8 +31,8 @@ die() { echo "release: $*" >&2; exit 1; }
 say() { printf '%s\n' "$*"; }
 
 # Each package's own version, and the dist-tag implied by it. A prerelease
-# published without --tag lands on `latest`, which would let `npx okuda` resolve
-# to an alpha; deriving the tag is what stops that being a remembered flag.
+# published without --tag lands on `latest`, which would let `npx @polyvis/okuda`
+# resolve to an alpha; deriving the tag is what stops that being a remembered flag.
 pkg_version() { bun -e "console.log(require('./$1/package.json').version)"; }
 pkg_name()    { bun -e "console.log(require('./$1/package.json').name)"; }
 dist_tag()    { case "$1" in *-*) echo alpha ;; *) echo latest ;; esac; }
@@ -86,6 +86,21 @@ cmd_preflight() {
   # broken prepack is invisible until publish without this.
   check "npm pack --dry-run --silent >/dev/null 2>&1" "okuda packs"
   check "( cd packages/testcard && npm pack --dry-run --silent >/dev/null 2>&1 )" "testcard packs"
+
+  # The scope is the destination, and a name published out of it is permanent
+  # (ADR-SCOPE-FAMILY-087). `just check` already refuses a committed manifest
+  # under a foreign scope, but this is the path that ACTS on the name, so it
+  # asks again rather than trusting a gate that ran at some other time.
+  local scope root n
+  scope=$(bun -e "console.log(require('./package.json').family?.scope ?? '')")
+  if [ -z "$scope" ]; then
+    check "false" "family.scope is declared (it is what the names are checked against)"
+  else
+    for root in "${PACKAGES[@]}"; do
+      n=$(pkg_name "$root")
+      check "case '$n' in @$scope/*) true ;; *) false ;; esac" "$n publishes under @$scope/"
+    done
+  fi
 
   say ""
   if [ "$fail" -eq 0 ]; then
@@ -151,10 +166,12 @@ cmd_tag() {
   git push origin main
   git push origin "v${v}"
   say ""
-  if published "okuda" "$v"; then
-    say "okuda@$v is already on the registry — CI will gate and skip the publish."
+  local name
+  name=$(pkg_name .)
+  if published "$name" "$v"; then
+    say "$name@$v is already on the registry — CI will gate and skip the publish."
   else
-    say "CI will gate, then publish okuda@$v (OIDC, no token) — watch the run."
+    say "CI will gate, then publish $name@$v (OIDC, no token) — watch the run."
   fi
 }
 

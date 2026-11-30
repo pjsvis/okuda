@@ -90,6 +90,16 @@ permanent: **a user's scope cannot be handed to a second human.** If more than o
 person will ever publish, that is an org, and it is chosen before the first
 publish rather than after.
 
+**Annotated 2026-11-26, and this paragraph was already wrong when written:** the
+scope is an **organisation**, not a user's scope — one member (`pjsgloam`), one
+package (`amalfa`), read from the org page while logged in. The move had been
+made before the paragraph claimed it still had to be. The registry could not have
+said so: `maintainers` and `_npmUser` differ by the same amount after a rename as
+after a migration, so the packument reports *that* something moved and never
+*what* (`playbooks/npm-commissioning-playbook.md`). The condition the paragraph
+imposes — the org exists before the first publish — is therefore satisfied; the
+bus factor is not, because one member recovers no better than a user scope did.
+
 ## Related
 
 - `ADR-FAMILY-DISTRIBUTION-083` — the decision this reverses **in part** (its

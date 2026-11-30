@@ -138,12 +138,15 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           cd packages/testcard
+          # The name is read from the manifest, never typed here: a hardcoded
+          # name is a second claim that no gate can keep in step (ADR-SCOPE-FAMILY-087).
+          n="$(bun -e 'console.log(require("./package.json").name)')"
           v="$(bun -e 'console.log(require("./package.json").version)')"
           case "$v" in *-*) tag=alpha ;; *) tag=latest ;; esac
-          if npm view "@polyvis/testcard@${v}" version >/dev/null 2>&1; then
-            echo "@polyvis/testcard@${v} is already published — skipping"
+          if npm view "${n}@${v}" version >/dev/null 2>&1; then
+            echo "${n}@${v} is already published — skipping"
           else
-            echo "publishing @polyvis/testcard@${v} → --tag ${tag}"
+            echo "publishing ${n}@${v} → --tag ${tag}"
             npm publish --access public --provenance --tag "$tag"
           fi
 
@@ -151,14 +154,15 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
+          n="$(bun -e 'console.log(require("./package.json").name)')"
           v="$(bun -e 'console.log(require("./package.json").version)')"
           case "$v" in *-*) tag=alpha ;; *) tag=latest ;; esac
-          if npm view "okuda@${v}" version >/dev/null 2>&1; then
+          if npm view "${n}@${v}" version >/dev/null 2>&1; then
             # Idempotent on purpose: a bootstrap publish done by hand, or a
             # re-run of this workflow, must not turn a successful release red
             # with "cannot publish over the previously published version".
-            echo "okuda@${v} is already published — skipping"
+            echo "${n}@${v} is already published — skipping"
           else
-            echo "publishing okuda@${v} → --tag ${tag}"
+            echo "publishing ${n}@${v} → --tag ${tag}"
             npm publish --access public --provenance --tag "$tag"
           fi

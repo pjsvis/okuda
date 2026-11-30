@@ -1,7 +1,7 @@
 ---
 type: Playbook
 callsign: PLY-NPM-COMMISSIONING
-date: 2026-11-26
+date: 2026-11-30
 ---
 
 # The npm Commissioning Playbook
@@ -32,7 +32,7 @@ That is still why a new scope — not a new unscoped name — is the way the fam
 grows: **a scope owns a namespace, so a new product never races the world for a
 name.**
 
-## Where this location stands — measured 2026-11-25, revisited 2026-11-26
+## Where this location stands — measured 2026-11-25, revisited 2026-11-30
 
 The shapes above are general; this is the one location, as it is. Each row is a
 lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
@@ -41,11 +41,12 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 |---|---|
 | the scope `@polyvis` | ✓ claimed as an **organisation**; nothing published *under the scope* — `amalfa` is unscoped |
 | who owns it | ✓ the org page, 2026-11-26: one package (`amalfa`) and **one member** (`pjsgloam`) |
-| this tree's packages | ☐ none published; every name still free |
+| this tree's packages | ☐ none published; both manifests wear the scope now (`@polyvis/okuda`, `@polyvis/testcard`), 2026-11-30 |
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
-| this machine's login | ✓ on 2026-11-25 `pjsgloam`, one fingerprint; **re-read 2026-11-26: `npm whoami` answers 401** — no credential is stored now, so a publish starts with `npm login` |
+| this machine's login | ✓ `pjsgloam`, logged in 2026-11-30 — the same command answered 401 four days earlier, so **read it per session and never remember it** |
+| this account's role | ✓ `npm org ls polyvis` → `pjsgloam - owner`; `npm access list packages @polyvis` → `amalfa: read-write`, 2026-11-30 |
 
 ◆ The org row is a **screen, not a lookup**: no registry field distinguishes an
 organisation from a user scope, and npmjs.com refuses an unauthenticated probe
@@ -374,10 +375,18 @@ logged in *now*.
 
 ```sh
 npm whoami                                   # before the first one: who is this machine
+npm org ls <scope>                           # the members and their roles — an owner may add packages
+npm access list packages @<scope>            # what this account may write, per package
 npm view @<scope>/<pkg> version              # is the version there
 npm view @<scope>/<pkg> dist-tags --json     # which tag it landed on
 just release-status                          # the sequence's own reading
 ```
+
+◆ **Neither membership read is a publish**, and neither can see a 72-hour hold —
+a hold restricts *writes*, and these are reads. What they settle is the cheaper
+question (*is this account entitled to create a package here*) before the
+expensive one (*will the registry accept it now*), and the second is answered by
+the publish, which costs nothing to ask when the publish is the act you meant.
 
 ## Failure modes
 
@@ -394,6 +403,7 @@ just release-status                          # the sequence's own reading
 | a token stops being able to publish, or to configure anything | the bypass-2FA deprecation: management from Aug 2026, direct publish from about Jan 2027, per its schedule | OIDC for CI; interactive 2FA for anything that configures |
 | a 2FA setup QR that no authenticator app accepts | it is a FIDO cross-device handoff, not a TOTP seed | scan it with the phone's camera, or use the recovery codes |
 | adding a key says "device registration failed" | the ceremony was abandoned, or that key is already registered | one ceremony to completion; a key cannot be registered twice |
+| `bin` entries look stripped after a publish | npm's `secureAndUnixifyPath` rewrites `./bin/x` to `bin/x` and reports it as *"was invalid and removed"* — the message lies, the entry survives | compare the `npm pack` tarball's `package.json` against the source, not against the warning |
 | the maintainer search returns nothing | a rename or migration rewrote the field — not an absent account | read the packument's `maintainers` against a version's `_npmUser`; **both are rewritten by either move, so they say *that* something moved, never which — the org page says which** |
 
 ## Related

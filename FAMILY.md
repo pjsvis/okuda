@@ -15,7 +15,7 @@ breaking change.
 |---|---|---|---|---|
 | `okuda` | binary | `src/cli.ts` | `build` | — |
 | `cahier` | binary | `scripts/html-package.ts` | `cahier-build` | — |
-| `okuda` | package | `.` | — | 0.1.0-alpha.1 |
+| `@polyvis/okuda` | package | `.` | — | 0.1.0-alpha.1 |
 | `@polyvis/testcard` | package | `packages/testcard` | — | 0.1.0 |
 
 ## What each binary imports from the core

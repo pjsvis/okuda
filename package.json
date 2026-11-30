@@ -1,5 +1,5 @@
 {
-  "name": "okuda",
+  "name": "@polyvis/okuda",
   "version": "0.1.0-alpha.1",
   "description": "A terminal markdown viewer: loose lists, honoured soft returns, and mermaid fences rendered to ASCII art.",
   "license": "MIT",
@@ -16,6 +16,9 @@
   "type": "module",
   "family": {
     "scope": "polyvis"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "bin": {
     "okuda": "./bin/okuda.ts",
