@@ -199,3 +199,18 @@ The outcome is `open`, `promoted: <callsign>`, or `refused: <why>`.
   four restated rules in one pasted guide, 2026-11-24. No meter exists, and the ceiling
   of the idea is that it can find a duplicate's *sentences*, never a duplicate's
   *claims*.
+
+- **`unkernel-guest`** · 2026-12-01 · `render` · **open**
+  The Linux kernel compiled to WASM — pithings/unkernel, 2026-11: shell in
+  0.3s, syscalls near-native, unmodified aarch64 userland under a JIT; the
+  spore derivative boots a Cloudflare Durable Object in ~21ms — is a host
+  surface this renderer and every ground measurement have never met. The
+  glass is a browser pane, the host's real kernel is the browser's sandbox,
+  the network is JS-proxied, and the shape okuda would run as is an
+  aarch64 bun binary. It is the worst-case-host shape `translucent-ground`
+  already waits for, at its extreme: the ground is whatever a tab lets
+  through, and no instrument on this page has been read against one.
+  **Trigger:** the first fleet task that wants a disposable Linux machine
+  in a browser tab, or the first time okuda is opened in an unkernel-class
+  tab — whichever arrives first. The first measurement is the surface
+  probe, already written, read against the tab's own glass.
