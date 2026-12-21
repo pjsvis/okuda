@@ -400,6 +400,11 @@ serve-html:
 html-batch:
     @bun scripts/html-batch.ts
 
+# Copy web cut
+[group('writing')]
+web-cut:
+    @bash scripts/web-cut.sh
+
 # ── Build ───────────────────────────────────────────────────
 
 [group('build')]

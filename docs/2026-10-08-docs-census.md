@@ -36,7 +36,7 @@ Each entry shows: `doc | citing-source-1, citing-source-2, ...`
 | 2026-09-14-speech-driven-design.md | 2026-09-14-brief-jump-list.md, 2026-09-14-brief-speech-stride.md, 2026-09-15-brief-spoken-block-grammar.md, 2026-10-03-brief-doc-search-fermata.md, 2026-10-08-brief-wrap-at-cap.md | 5 |
 | 2026-09-05-i811-dual-layer-output.md | 2026-09-01-brief-mermaid-source-omitted.md, 2026-09-02-brief-synchronized-output.md, 2026-09-04-brief-working-copy.md, 2026-10-08-brief-wrap-at-cap.md, 2026-10-08-debrief-wrap-at-cap.md | 5 |
 
-*(Full 85-document list available in `/tmp/citations.txt`)*
+*(Full 85-document list available in `tmp/citations.txt`)*
 
 ### Uncited Documents (111 total)
 
