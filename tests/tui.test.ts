@@ -11,6 +11,7 @@ import {
   heldViewport,
   contentHeight,
   frameHead,
+  HINT_UNITS,
   TOP_MARGIN,
   geometryOf,
   needsRepaint,
@@ -389,9 +390,41 @@ describe("tui — footerLine (identity left, affordance right)", () => {
     expect(h.trimStart().startsWith("00 off")).toBe(true);
     expect(displayWidth(h)).toBe(80); // fills the row exactly
   });
-  test("hintsLine: too narrow → no left pad, text starts at col 1 (legible)", () => {
+  test("hintsLine: narrow → fewer units, never a unit cut mid-word, and the row stays inside the glass", () => {
+    // Reversed 2026-12-25: the row used to overflow and wrap, which costs the
+    // DOCUMENT a row (and, at the top of the frame, the margin itself).
     const plain = (s: string) => s;
-    expect(hintsLine(60, plain).startsWith("0")).toBe(true);
+    for (const w of [20, 30, 40, 60, 80, 120]) {
+      const line = hintsLine(w, plain);
+      expect(displayWidth(line)).toBeLessThanOrEqual(w);
+      expect(line).not.toContain("\u2026"); // a unit is dropped whole, never cut
+      for (const unit of line.trim().split(" \u00b7 ")) {
+        if (unit !== "") expect(HINT_UNITS).toContain(unit);
+      }
+    }
+    // The exit leads at every width that can hold it.
+    expect(hintsLine(40, plain)).toContain("00 off");
+    expect(hintsLine(80, plain)).toContain("99 clone"); // the whole row at 80
+  });
+
+  test("no chrome row is wider than the glass — the class the wrap defect lived in", () => {
+    // A chrome row that overflows soft-wraps, the frame becomes taller than the
+    // pane, the terminal scrolls, and the FIRST row it scrolls away is the top
+    // margin. So the bound is not cosmetic: it is what keeps the margin.
+    const plain = (s: string) => s;
+    const longPath = "new/2026-12-25-packaging-discussion-with-a-long-name.md";
+    // The painters are the REAL shapes: the badge pads its text by two cells
+    // (`styler.badge`), and the width math counts them. A test that passed the
+    // label bare measured a footer two cells narrower than the glass's — and
+    // missed exactly the overflow this test exists to catch.
+    const padBadge = (s: string) => ` ${s} `;
+    for (let w = 20; w <= 160; w += 2) {
+      expect(displayWidth(hintsLine(w, plain))).toBeLessThanOrEqual(w);
+      const footer = footerLine(w, "Gloam", longPath, plain, padBadge);
+      expect(displayWidth(footer)).toBeLessThanOrEqual(w); // never wider than the glass
+      if (w >= 20) expect(displayWidth(footer)).toBe(w); // and it fills the row exactly
+      expect(footer).toContain("? help"); // the affordance keeps the edge
+    }
   });
 });
 

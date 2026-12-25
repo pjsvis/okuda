@@ -27,7 +27,7 @@ import { isWholeFileFence, MIN_RENDER_WIDTH, RE_CITED_PATH, renderDocument, wrap
 import { isWithinRoot } from "./root";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { appendFileSync, existsSync } from "node:fs";
-import { displayWidth, padStartDisplay, terminalCols, terminalRows } from "./width";
+import { displayWidth, elideToWidth, padStartDisplay, terminalCols, terminalRows } from "./width";
 
 /** The frame trace — one line per resize, render and paint, appended to the file
  *  `OKUDA_FRAME_LOG` names. A FILE, never the tty: a debug line on stdout would
@@ -511,12 +511,31 @@ export function needsRepaint(
   return contentChanged || geometry !== paintedGeometry;
 }
 
-/** The verbose hints line, right-justified on the separator row — the
- *  row ABOVE the badge (the badge owns the last row) — with the corner
- *  column reserved. If it can't fit, it wraps — a legible 'you are too
- *  narrow' rather than silent truncation. Pure. */
+/** The hints row, as units in the order they earn their place. The exit leads
+ *  always (a help surface owes the way out first), then the motions by how
+ *  often they are pressed (`HINTS`'s own order). */
+export const HINT_UNITS: readonly string[] = HINTS.split(" \u00b7 ");
+
+/** The verbose hints line, right-justified on the separator row — the row ABOVE
+ *  the badge (the badge owns the last row) — with the corner column reserved.
+ *
+ *  **A chrome row may never exceed the glass** (reversed 2026-12-25; it used to
+ *  pad-and-overflow, deliberately: *"if it can't fit, it wraps — a legible 'you
+ *  are too narrow' rather than silent truncation"*). A wrapped chrome row costs
+ *  the DOCUMENT a row, because the frame becomes one row taller than the pane and
+ *  the terminal scrolls to keep the cursor — and the first row it scrolls away is
+ *  the top margin (`TOP_MARGIN`). Legibility bought at the document's expense is
+ *  not legibility. So the budget is spent UNIT BY UNIT: a narrow pane shows fewer
+ *  hints, never a hint cut mid-word (`}/{ pa…`). Pure. */
 export function hintsLine(width: number, muted: (s: string) => string): string {
-  return muted(padStartDisplay(HINTS, width - 1)) + " ";
+  const budget = Math.max(0, width - 1);
+  let line = "";
+  for (const unit of HINT_UNITS) {
+    const next = line === "" ? unit : `${line} \u00b7 ${unit}`;
+    if (displayWidth(next) > budget) break;
+    line = next;
+  }
+  return muted(padStartDisplay(line, width - 1)) + " ";
 }
 
 /** Decode a single-byte digit ('0'–'9') to its character, else null.
@@ -725,6 +744,8 @@ export function footerLine(
   label: string,
   file: string,
   muted: (s: string) => string,
+  /** The badge painter. **It adds the two padding cells**, and the width math
+   *  below counts them (`label.length + 2`) — keep the two in step. */
   badge: (s: string) => string,
   silo?: string,
   callsign?: string,
@@ -769,11 +790,25 @@ export function footerLine(
   const markWidth = derefMark === undefined ? 0 : 2;
   const mark = derefMark === undefined ? "" : derefMark("\u00a7") + " ";
   // Left: badge (label + 2 padding) + space + identity run + mark + folder/file.
-  const leftWidth = label.length + 2 + 1 + runWidth + markWidth + name.length;
+  const fixed = label.length + 2 + 1 + runWidth + markWidth;
+  // **The footer is chrome and is held to the glass** (2026-12-25). It used to
+  // clamp its gap at 1 and let the name run long: on a narrow pane the row went
+  // past the edge, the terminal soft-wrapped it, the frame became a row taller
+  // than the pane and the screen scrolled — taking the top margin with it. That
+  // is how a document "opened with no margin when narrow" (reported against
+  // `docs/new/2026-12-25-packaging-discussion.md`, whose path is 39 cells).
+  // The name yields first: the label and the affordance are the frame's corners.
+  // `- 2`: one cell of gap between the name and the affordance, one for the
+  // reserved corner column. (The badge painter adds the two padding cells the
+  // math above counts — a split worth knowing: it made the footer one cell too
+  // wide on 2026-12-25, which wrapped the row and scrolled the frame.)
+  const room = Math.max(1, width - fixed - rightText.length - 2);
+  const shown = elideToWidth(name, room);
   // Reserve the last column: Apple's rounded window corner clips the
   // bottom-right cell — the footer never writes it.
+  const leftWidth = fixed + displayWidth(shown);
   const gap = Math.max(1, width - leftWidth - rightText.length - 1);
-  return badge(label) + " " + run + mark + muted(name) + " ".repeat(gap) + muted(rightText) + " ";
+  return badge(label) + " " + run + mark + muted(shown) + " ".repeat(gap) + muted(rightText) + " ";
 }
 
 // ── I/O loop ──────────────────────────────────────────────────────────
@@ -1092,7 +1127,11 @@ export async function runTui(opts: TuiOptions): Promise<void> {
       // The flash owns the separator row while visible — warnings
       // outrank hints, both transient chrome above the badge.
       frame += `\x1b[${rows - 1};1H`;
-      frame += styler.roleBold("alert", ` ${flashMsg} `.padEnd(cols).slice(0, cols));
+      // The flash owns the separator row and is bound by the glass like the
+      // hints (a chrome row wider than the pane wraps, and a wrapped chrome row
+      // scrolls the frame). Elided at the tail, padded to the band.
+      const cut = elideToWidth(` ${flashMsg} `, cols);
+      frame += styler.roleBold("alert", cut + " ".repeat(Math.max(0, cols - displayWidth(cut))));
     } else if (showHints) {
       frame += `\x1b[${rows - 1};1H`;
       frame += hintsLine(cols, muted);
