@@ -530,6 +530,40 @@ something was deleted.
   a keyboard and a frame rule could use it — recorded here first because this silo
   paid for it in months of a mode it did not need.
 
+* **Engagement gate**: the second key of a two-key actuator, and the reason it is
+  not ceremony — it is the moment the reader *chooses* to commit. The rule it
+  asserts: **the gesture's cost tracks the error's cost.** Motions are reversible
+  by construction and take one key (`j`, `␣`, `]]`); actuators that are
+  irreversible or expensive take two (`88` edit, `99` clone, `00` exit, `§NN`
+  jump) — so the *shape* of the gesture tells the truth about the shape of the
+  action, and nothing has to ask "are you sure?". The second tap **is** the
+  answer, and it arrives at the reader's own tempo, because the input path has no
+  clock (`ADR-ONE-GESTURE-062`): a doubled tap is a **fermata** at the reader's
+  beat, in the sense the general lexicon already gives that word.
+  **Test:** name the class of any binding by the cost of being wrong. A one-key
+  binding whose effect cannot be undone is a spray waiting to happen — the held
+  `99` that opened five windows is the control that proved it (the latch exists
+  because the machine found the rule from the other end). And the converse
+  falsifies the gate: wrapped around a cheap, reversible action, the second tap
+  lands with no decision behind it and the gate is decoration.
+  **Boundary:** the gate protects *commitment*, not *speed*. Its spelling must
+  stay one shape across the whole actuator class — the doubled pair, `ADR-032` —
+  so the reader can predict it; a second key whose form changes per verb is a
+  memorisation tax wearing a safety coat.
+  **Prior art:** vi's doubled-prefix operators (`dd`, `yy`, `ZZ`, `gq`) — the
+  operator waits for its object, and repeating it addresses the current line —
+  and the terminal's older arming conventions. vi supplies the *spelling*; it does
+  not say which actions deserve two keys, because it inherits the habit. The claim
+  here is the matching rule: cost in, cost out.
+  **Coined 2026-12-25** from the principal's reading of the reader's grammar after
+  the modes were subtracted — *"all of them two handers, but two handers that we
+  do when we are engaged with the document, and the engagement is our choice"* —
+  with the spray bug as the negative control and the fermata as its tempo half
+  (see **Regularise** above for the motions it is matched against).
+  *Register:* by the inclusion test this term reads **general** — any instrument
+  with discontinuous commands could use it — recorded here first because this
+  silo paid for it with a bug report.
+
 ---
 
 ## Register open — the gathering
