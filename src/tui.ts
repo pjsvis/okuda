@@ -433,15 +433,37 @@ function compactLeft(): string {
   return "? help";
 }
 
-/** Viewport height: total rows minus the separator row and the badge
- *  row — CONSTANT, never hints-dependent (BRF-FOOTER-SEPARATOR): the
- *  badge owns the bottom edge (permanent chrome at the last row), the
- *  separator row above it is blank by default and carries the
- *  transient affordances (hints, flash) when shown. Identity at the
- *  true bottom, transient above it, document above that — toggling
- *  hints paints one row, never reflows the content. Pure. */
+/**
+ * The rows the glass spends above the document: one, always. A margin, so the
+ * page does not begin at full pressure — a held beat before the header.
+ *
+ * **Chrome, never content.** It is emitted before the first line and never
+ * enters `lines`, so scroll, the anchor, the content gate and every document
+ * scan keep reasoning about the document. (The generated receipt once entered
+ * `lines` and took the re-anchor with it; this row is the same defect if it
+ * ever moves.) The bottom edge pays a row of the same shape, but there it is a
+ * CHANNEL — the separator, silent by default and spoken by hints and flash.
+ * This one never speaks, which is why it is a margin and not a separator.
+ */
+export const TOP_MARGIN = 1;
+
+/** Clear the glass, home, and name the row the content begins on. Absolute
+ *  positioning rather than a newline: raw mode has no ONLCR, so an LF moves
+ *  down a row only while the cursor stands at column 1 — the row is worth
+ *  saying outright when the whole change is one row. Pure. */
+export function frameHead(margin: number = TOP_MARGIN): string {
+  return `\x1b[2J\x1b[H\x1b[${1 + margin};1H`;
+}
+
+/** Viewport height: total rows minus the badge row, the separator row and the
+ *  top margin — CONSTANT, never hints-dependent (BRF-FOOTER-SEPARATOR): the
+ *  badge owns the bottom edge (permanent chrome at the last row), the separator
+ *  row above it is blank by default and carries the transient affordances
+ *  (hints, flash) when shown, and the margin holds the top. Identity at the
+ *  true bottom, transient above it, document above that, a beat above the
+ *  document — toggling hints paints one row, never reflows the content. Pure. */
 export function contentHeight(rows: number): number {
-  return rows - 2;
+  return rows - 2 - TOP_MARGIN;
 }
 
 /** The glass geometry as one comparable token. Pure. */
@@ -1050,7 +1072,7 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     // to be written into `lines` by the render path, and that is what took the
     // anchor with it.
     const shown = cols < MIN_RENDER_WIDTH ? heldViewport(view.visible, height, cols) : view.visible;
-    let frame = "\x1b[2J\x1b[H"; // clear + home
+    let frame = frameHead(); // clear, home, and the margin above the document
     frame += shown.join("\n");
     const held = runBuffer !== null && !runBuffer.spent ? runBuffer.keys : undefined;
     // The dereference mark (ADR-DEREFERENCE-MARK-075). `jumpTo` caps depth at

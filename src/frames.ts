@@ -10,9 +10,11 @@
  * detail, structure, colour — and nothing of ours wears his name.
  *
  * The rule, from the brief: **a frame is a header and its content, from
- * the header to the next header (or EOF).** The frame fills the
- * terminal from the top; content shorter than the glass leaves blank
- * below (the boundary — step on); content taller is slippy within.
+ * the header to the next header (or EOF).** The frame fills the reading
+ * area from its top — the glass spends one row of margin above that area,
+ * which is chrome and never content (`TOP_MARGIN`, `src/tui.ts`); content
+ * shorter than the glass leaves blank below (the boundary — step on);
+ * content taller is slippy within.
  *
  * Pure functions over the rendered line array — derived per use, no
  * state. The heading detection reads the *rendered* lines (ANSI

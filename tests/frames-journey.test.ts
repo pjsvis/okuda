@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { splitKeyEvents } from "../src/keygrammar";
-import { advanceRunBuffer, bufferAfterPair, tapOf, viewport, type RunBuffer } from "../src/tui";
+import { advanceRunBuffer, bufferAfterPair, contentHeight, tapOf, viewport, type RunBuffer } from "../src/tui";
 import { headingLines, snapFrame } from "../src/frames";
 
 /**
@@ -31,7 +31,9 @@ import { headingLines, snapFrame } from "../src/frames";
  * assertion at the tail is that the heading is *on the glass*, not at its top.
  */
 
-const HEIGHT = 22; // contentHeight(24) — the separator and badge take the rest
+// The glass this journey is read on: a 24-row pane. Derived, not typed —
+// the chrome took a row on 2026-12-25 (the top margin) and the walk did not change.
+const HEIGHT = contentHeight(24);
 
 /** A synthetic outline: `sections` frames, each a heading and six body lines.
  *  8 rendered lines per frame, h1/h2/h3 mixed at the corpus's proportions —

@@ -10,6 +10,8 @@ import {
   viewport,
   heldViewport,
   contentHeight,
+  frameHead,
+  TOP_MARGIN,
   geometryOf,
   needsRepaint,
   hintsLine,
@@ -363,9 +365,21 @@ describe("tui — footerLine (identity left, affordance right)", () => {
     const without = footerLine(72, "Gloam", FILE, muted, badge);
     expect(withSilo).toBe(without);
   });
-  test("contentHeight: constant — the separator + badge rows, never hints-dependent (BRF-FOOTER-SEPARATOR)", () => {
-    expect(contentHeight(24)).toBe(22); // badge owns the bottom edge, separator above it
-    expect(contentHeight(23)).toBe(21); // hints toggling paints one row, never reflows content
+  test("contentHeight: constant — the badge, the separator and the top margin, never hints-dependent (BRF-FOOTER-SEPARATOR)", () => {
+    expect(contentHeight(24)).toBe(21); // badge at the bottom edge, separator above it, one row of margin on top
+    expect(contentHeight(23)).toBe(20); // hints toggling paints one row, never reflows content
+  });
+  test("the top margin is chrome: one row, emitted before the content and named absolutely", () => {
+    // Absolute positioning, not an LF: raw mode has no ONLCR, so the row the
+    // content starts on is worth saying rather than assuming.
+    expect(TOP_MARGIN).toBe(1);
+    expect(frameHead()).toBe("\x1b[2J\x1b[H\x1b[2;1H");
+  });
+  test("the margin is not a line of the document — content row 0 is the file's first line", () => {
+    // The one defect this row could be: a phantom leading line in `lines`, which
+    // would take scroll, maxScroll, the anchor and the scan arithmetic with it.
+    const lines = ["# A", "prose", "more"];
+    expect(viewport(lines, 0, contentHeight(24)).visible[0]).toBe("# A");
   });
   test("hintsLine: right-justified on the last row, corner column blank", () => {
     const plain = (s: string) => s;
