@@ -32,19 +32,28 @@ mismatch is a finding — the dogfood is the instrument.
 Try it: type 1, wait, press ESC. Nothing happened — that is the
 filter working.
 
-## Zone 1 — verbs and modes
+## Zone 1 — the verbs
+
+There are no modes (ADR-KEYMAP-SUBTRACTION-099): every key names its
+own unit, so `j` is a line and `␣` is a page before any prelude and
+after any prelude. The test is the absence of hidden state — press
+`j`, note the delta, press `j` again after `03`, a jump or a `[[`,
+and the delta is the same.
 
 | Token | Expected actuation |
 | ----- | ------------------ |
-| **02** | flash: sliding mode — the default; this confirms the floor |
-| **01** | flash: frame mode — j/k now steps a page, not a line |
-| **02** | again: the mode verb repeats — back to sliding, freeze lifted |
-| **03** | flash: frozen — the document stays still until r or 02 |
-| **10** | flash: edit current — the honest not-wired-yet flash |
+| **03** | flash: frozen — the document stays still until `r` |
+| **88** | flash: the editor hint, or the honest not-wired flash |
+| **00** | quit — the screen releases (the last press) |
+| **01** | **nothing at all** — the pocket since 2026-12-25 |
+| **02** | **nothing at all** — the pocket since 2026-12-25 |
+
+`99` clone is alive and unlisted on purpose: it spawns a terminal. See
+`just dogfood-pending` for the instrument that drives it safely.
 
 ## Zone 2 — the reserved pockets
 
-Press 11, 22, 33, 44, 55, 66, 77, 88 — then 04, 05, 06, 07, 08.
+Press 11, 22, 33, 44, 55, 66, 77 — then 01, 02, 04, 05, 06, 07, 08, 09, 10.
 
 Expected: nothing at all. No flash, no scroll, no jump. The press is
 acknowledged and does nothing — reserved, not missing. If any doubled

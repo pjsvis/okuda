@@ -53,8 +53,10 @@ describe("cue — the canon split: doubled speaks, mixed is silent (ADR-032)", (
   });
 
   test("mixed verbs are silent too — one rule, zero exceptions; flash is their receipt", () => {
-    // 01 frame, 02 slide, 03 freeze, 09 editNew, 10 edit: real verbs, mixed
-    // shape — and the canon does not qualify itself for them.
+    // 03 freeze, 09 editNew, 10 edit: real verbs, mixed shape — and the
+    // canon does not qualify itself for them. 01 and 02 were verbs here
+    // until the modes were subtracted (ADR-KEYMAP-SUBTRACTION-099); they
+    // are the reserved pocket now, and silence covers both cases anyway.
     for (const t of [1, 2, 3, 9, 10]) {
       expect(cueFor({ kind: "token", token: t })).toBeNull();
     }

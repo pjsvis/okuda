@@ -10,24 +10,28 @@
  *
  * The two-digit space has three zones, one per actuator type (the
  *   canon, 2026-09-12; 88 bound 2026-10-05):
- *   01-10  verbs and modes — what the instance DOES
+ *   01-10  single-digit verbs — what the instance DOES (03 freeze bound;
+ *          01, 02 and 04-10 are the reserved pocket and flash nothing)
  *   00,11,22,…,99  the doubled pairs — one actuator class (00 exit,
  *          88 edit and 99 clone bound; the rest the pocket); never jumps
  *   mixed digits 12-98 — what the instance SHOWS (the silcrows)
  *
+ * No key carries hidden state (ADR-KEYMAP-SUBTRACTION-099): the modes were
+ * a stride selector, `01`/`02` were verbs parked in the address pocket,
+ * and frame mode duplicated half the key set to buy one distinction. One
+ * key, one unit — the unit is the key's, not a mode's.
+ *
  * The bindings are a TABLE, not code: the numbers may move as the
  * fingers learn them, and moving one is a one-line edit here — never a
- * change to the dispatch. Unassigned reserved tokens (`04`-`10`, freed
- * 2026-10-05 when the edit verb moved to 88) resolve to null and flash
- * nothing; they are reserved, not missing.
+ * change to the dispatch. Unassigned reserved tokens (`01`, `02` and
+ * `04`-`10`) resolve to null and flash nothing; they are reserved, not
+ * missing.
  */
 
 import { DOUBLED_PAIRS, VECTOR_MIN, VECTOR_MAX } from "./vectors";
 
 export type Verb =
   | "exit"
-  | "frame"
-  | "slide"
   | "freeze"
   | "edit"
   | "clone"
@@ -36,8 +40,6 @@ export type Verb =
 /** The bindings: token → verb. Data, by intent — renumber freely. */
 export const KEYBINDINGS: Record<number, Verb> = {
   0: "exit", // 00 — double-tap the easiest key
-  1: "frame", // 01 — frame mode (needs BRF-PAGED-OKUDAGRAM)
-  2: "slide", // 02 — sliding mode (today's default, named)
   3: "freeze", // 03 — the document stays still (auto-re-render off)
   88: "edit", // 88 — THIS document, in the editor (the pair to 99)
   99: "clone", // 99 — THIS document, made main of a new instance

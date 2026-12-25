@@ -20,11 +20,17 @@ describe("keygrammar — read-only mode (BRF-ROOT-CONTAINMENT: the spawn verbs r
 });
 
 describe("keygrammar — the two-digit language as data", () => {
-  test("verbs and modes occupy the reserved block 00-10", () => {
+  test("verbs occupy the single-digit pocket 00-10", () => {
     expect(verbFor(0)).toBe("exit");
-    expect(verbFor(1)).toBe("frame");
-    expect(verbFor(2)).toBe("slide");
     expect(verbFor(3)).toBe("freeze");
+  });
+
+  test("the mode verbs are gone — 01 and 02 are the reserved pocket, silent", () => {
+    // The modes were a stride selector nobody dogfooded (ADR-KEYMAP-SUBTRACTION-099):
+    // `01` was a verb parked in the address pocket, `02` cancelled `03`, and
+    // both duplicated half the key set. One key, one unit: no hidden state.
+    expect(verbFor(1)).toBeNull();
+    expect(verbFor(2)).toBeNull();
   });
 
   test("88 is the edit verb and 99 the clone verb — the spawn pair, doubled", () => {

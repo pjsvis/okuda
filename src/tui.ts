@@ -20,7 +20,7 @@ import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from 
 
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
 import { headingSourceLine } from "./heading";
-import { frameBounds, headingLines, pageStep, paragraphStarts, snapFrame } from "./frames";
+import { headingLines, pageStep, paragraphStarts, snapFrame } from "./frames";
 import { readOnlyActive, splitKeyEvents, verbFor, type Verb } from "./keygrammar";
 import { loadPalette, type Palette } from "./palette";
 import { isWholeFileFence, MIN_RENDER_WIDTH, RE_CITED_PATH, renderDocument, wrapWholeFile, regionsForFile } from "./render";
@@ -89,11 +89,11 @@ export interface TuiOptions {
 }
 
 /** Decoded keystroke action. `null` = unhandled (no-op). The
- *  motions are split by unit (BRF-OKUDAGRAM-STEP): line (arrows,
- *  slide-mode j/k), page (␣/b, frame-mode j/k), paragraph (}/{ — the
- *  VI stride), frame (]]/[[ — the declared header-to-header jump). */
+ *  motions are split by unit (BRF-OKUDAGRAM-STEP): line (arrows, j/k),
+ *  page (␣/b, PgUp/PgDn), paragraph (}/{ — the VI stride), frame
+ *  (]]/[[ — the declared header-to-header jump). */
 export type KeyAction =
-  | "quit" | "down" | "up"
+  | "quit"
   | "line-down" | "line-up"
   | "para-down" | "para-up"
   | "frame-down" | "frame-up"
@@ -124,8 +124,8 @@ export function decodeKey(buf: Uint8Array): KeyAction {
     case 0x15: return "half-up";        // Ctrl-U
     case 0x71: return "quit";           // q
     case 0x51: return "quit";           // Q (Glow's convention)
-    case 0x6a: return "down";           // j — the step (unit is the mode's)
-    case 0x6b: return "up";             // k
+    case 0x6a: return "line-down";      // j — the line
+    case 0x6b: return "line-up";        // k
     case 0x7d: return "para-down";      // } — vim paragraph motion (VI stride)
     case 0x7b: return "para-up";        // {
     case 0x67: return "top";            // g
@@ -937,14 +937,6 @@ export async function runTui(opts: TuiOptions): Promise<void> {
    *  the fs.watch auto-re-render is suppressed. `r` remains the manual
    *  override, resize still follows the glass. */
   let frozen = false;
-  /** Render mode (keyboard-controls): `slide` = the continuous surface
-   *  (default); `frame` = the frame — j/k and ␣/b step one
-   *  contiguous glass page (height − overlap, BRF-OKUDAGRAM-STEP:
-   *  no gaps in coverage), arrows stay slippy within (their own
-   *  line actions — the frame brief's claim, true in code at last),
-   *  }/{ and ]]/[[ serve every mode. Mode is per-instance, no memory
-   *  across clones. */
-  let renderMode: "slide" | "frame" = "slide";
 
   /** Edit the current document (`88`, the pair to `99` clone): the same
    *  document, in the declared editor. A GUI editor (zed, code, …) is
@@ -1285,19 +1277,6 @@ export async function runTui(opts: TuiOptions): Promise<void> {
    *  one there; the onKey loop never grows. */
   const verbHandlers: Partial<Record<Verb, () => void>> = {
     exit: () => cleanup(),
-    frame: () => {
-      renderMode = "frame";
-      // Snap to the CURRENT frame's header — the frame fills from the
-      // top, and a backward snap never gaps (forward would skip the
-      // tail the reader is standing in; the step is theirs to take).
-      scroll = frameBounds(headingLines(lines), lines.length, scroll).start;
-      flash("frame mode — j/k ␣/b step a page, }/{ paragraph, ]]/[[ frame");
-    },
-    slide: () => {
-      renderMode = "slide";
-      frozen = false;
-      flash("sliding mode");
-    },
     freeze: () => {
       frozen = true;
       flash("frozen — the document stays still (r re-renders)");
@@ -1385,38 +1364,21 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     const { maxScroll } = viewport(lines, 0, height);
     const half = Math.max(1, Math.floor(height / 2));
     switch (action) {
-      // The step (BRF-OKUDAGRAM-STEP): the unit is the mode's. Frame
-      // mode steps one contiguous glass page — height − overlap, never
-      // a header-to-header leap, no gaps in coverage. Slide mode keeps
-      // the line stride (the continuous surface).
-      case "down":
-        scroll = renderMode === "frame"
-          ? pageStep(scroll, height, 1)
-          : scroll + 1;
-        break;
-      case "up":
-        scroll = renderMode === "frame"
-          ? pageStep(scroll, height, -1)
-          : scroll - 1;
-        break;
-      // The page stride: ␣/b and the Pg keys. The same contiguous unit
-      // as the frame-mode step (one step, one contract); slide mode
-      // keeps the full-page stride — also gap-free, zero overlap.
-      case "page-down":
-        scroll = renderMode === "frame"
-          ? pageStep(scroll, height, 1)
-          : scroll + height;
-        break;
-      case "page-up":
-        scroll = renderMode === "frame"
-          ? pageStep(scroll, height, -1)
-          : scroll - height;
-        break;
-      // Slippy within — the arrows' own actions, in every mode.
+      // The step, one unit per key (ADR-KEYMAP-SUBTRACTION-099): j/k and
+      // the arrows walk a line, ␣/b and the Pg keys step one contiguous
+      // glass page — height − overlap, the seam line shown twice rather
+      // than hidden twice (BRF-OKUDAGRAM-STEP, STEP_OVERLAP). No prelude
+      // changes either: the unit is the key's.
       case "line-down": scroll += 1; break;
       case "line-up": scroll -= 1; break;
-      // The paragraph motions (the VI stride): }/{ in every mode —
-      // context on demand, the unit the voice interface steps by.
+      case "page-down":
+        scroll = pageStep(scroll, height, 1);
+        break;
+      case "page-up":
+        scroll = pageStep(scroll, height, -1);
+        break;
+      // The paragraph motions (the VI stride): }/{ — context on demand,
+      // the unit the voice interface steps by.
       case "para-down":
         scroll = snapFrame(paragraphStarts(lines), lines.length, scroll, 1);
         break;

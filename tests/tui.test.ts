@@ -86,9 +86,9 @@ describe("tui — decodeKey (single-byte controls)", () => {
     expect(decodeKey(buf(0x1a))).toBeNull();
     expect(decodeKey(buf(0x1b))).toBeNull();
   });
-  test("motion: j down, k up, g top, G bottom", () => {
-    expect(decodeKey(buf(0x6a))).toBe("down");
-    expect(decodeKey(buf(0x6b))).toBe("up");
+  test("motion: j a line down, k a line up, g top, G bottom", () => {
+    expect(decodeKey(buf(0x6a))).toBe("line-down");
+    expect(decodeKey(buf(0x6b))).toBe("line-up");
     expect(decodeKey(buf(0x67))).toBe("top");
     expect(decodeKey(buf(0x47))).toBe("bottom");
   });

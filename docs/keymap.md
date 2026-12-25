@@ -23,24 +23,21 @@ low-pass filter over actuator noise — see
 `docs/keyboard-dogfood.md`).
 
 Three kinds of numbered keys, told apart by who owns them. Verbs
-and modes are the machine's — bound in the grammar, the same in
-every document, forever. The vectors are the document's — derived
+are the machine's — bound in the grammar, the same in every
+document, forever. The vectors are the document's — derived
 from its references at render time, different in every document.
 The pockets are the future's — reserved by key shape, silent until
 bound.
 
-### Bound verbs and modes
+### Bound verbs
 
-The command set: what the instance DOES. A verb acts once — exit,
-edit, clone; one keystroke, one effect, done. A mode changes the
-meaning of the keys that follow — frame, slide, and freeze re-map
-the stride of j/k and space/b. That is the whole difference between
-the two words in this heading.
+The command set: what the instance DOES. A verb acts once — freeze,
+edit, clone, exit; one keystroke, one effect, done. **No key carries
+hidden state:** there is no mode to change what the keys that follow
+mean (ADR-KEYMAP-SUBTRACTION-099). A key's unit is the key's.
 
 | Token | Verb | Actuation |
 | ----- | ---- | --------- |
-| **01** | frame | frame mode — j/k and space/b step one glass page |
-| **02** | slide | sliding mode — the continuous surface, the default |
 | **03** | freeze | the document stays still; r re-renders on demand |
 | **88** | edit | this document, in the editor — at the line you're reading (code: the row; markdown: the heading you're under) |
 | **99** | clone | this document becomes main of a new instance, via the host |
@@ -75,6 +72,8 @@ never a verb.
 
 | Token | State | Note |
 | ----- | ----- | ---- |
+| **01** | reserved | freed 2026-12-25 — the modes were a stride selector nobody dogfooded |
+| **02** | reserved | freed 2026-12-25 — it cancelled `03` as a side effect |
 | **04** | reserved | unassigned single-key verb |
 | **05** | reserved | unassigned single-key verb |
 | **06** | reserved | unassigned single-key verb |
@@ -108,21 +107,19 @@ target clean and `u` unwinds. A dead reference fails honestly:
 ## The motions — single keys
 
 Mirrored by hand from `decodeKey` (`src/tui.ts`), unrefereed: the
-motions are mode dispatch, stable, and not assignments under
+motions are dispatch, stable, and not assignments under
 discussion. They differ from the numbered keys in kind, not just
-count — no buffer, no token; one key, one stride. The stride
-belongs to the mode, not the key: j/k steps a line in slide mode,
-a page in frame mode. That is what makes frame and slide modes
-rather than verbs — they add no actions, they change what the
-motion keys mean.
+count — no buffer, no token; one key, one unit. The unit belongs
+to the key, so the same press produces the same delta after any
+prelude — a `01`, a jump, a `[[`: nothing remaps what j means.
 
 | Key | Motion |
 | --- | ----- |
-| j / k | down / up — the step |
-| space / b | page down / up — the less convention |
+| j / k | line down / up — the step |
+| space / b | page down / up — one glass page, height − 1 (the less convention) |
 | Ctrl-D / Ctrl-U | half page down / up — the vim convention |
-| ↑ / ↓ | line down / up — slippy within, in every mode |
-| PgDn / PgUp | page down / up |
+| ↑ / ↓ | line down / up — slippy within |
+| PgDn / PgUp | page down / up — the same page stride as space/b |
 | } / { | paragraph down / up — the VI stride |
 | ]] / [[ | frame down / up — the declared header-to-header jump |
 | g / G | top / bottom |
@@ -141,7 +138,7 @@ wired, not by being agreed:
 - **audio toggle** — from the TTS dogfood
   (briefs/2026-09-06-brief-tts-dogfood.md); natural for a doubled
   pair. Its own voice-binding questions are td-b4bae8's.
-- **clutter-strip** — same brief; a render-mode variant, likely a
+- **clutter-strip** — same brief; a render variant, likely a
   single-key verb.
 - **brightness** — the luminance scalar, sequenced behind
   state-glyph tuning (td-b4bae8); binding arrives with the feature.
@@ -150,6 +147,12 @@ wired, not by being agreed:
 
 ## Binding discipline
 
+- **To admit** a binding: a dogfood session must have pressed it. The
+  falsifier is *nobody pressed it in a month* — a binding whose only
+  user is its own documentation is the default shape in keymap form.
+  The modes are the worked example: specified as a taxonomy (line /
+  page / paragraph / frame) before anyone pressed a key, and measured
+  degenerate when someone finally did.
 - **To bind** an unassigned token: one line in `src/keygrammar.ts`,
   move the row from pocket to bound here, `just test` referees. No
   ADR — binding is data.
