@@ -240,9 +240,18 @@ describe("tui — footerLine (identity left, affordance right)", () => {
     expect(displayWidth(stripANSI(f))).toBe(72); // exactly fills the row…
     expect(stripANSI(f).endsWith(" ")).toBe(true); // …but the last column is the pad
   });
-  test("narrow width: at least one space gap, no throw", () => {
-    const f = footerLine(10, "Gloam", FILE, muted, badge);
-    expect(f).toContain("Gloam");
+  test("narrow width: the row is held to the glass, and the corner survives", () => {
+    // Reversed 2026-12-25: this used to assert that the badge was still there at
+    // ten columns — which was only true because the row overflowed the pane. A
+    // footer wider than the glass wraps, and a wrapped chrome row scrolls the
+    // frame (the top margin goes first). The badge yields; the affordance keeps
+    // the corner, because it is the way out.
+    for (const w of [6, 10, 14, 18, 24]) {
+      const f = footerLine(w, "Gloam", FILE, muted, badge);
+      expect(displayWidth(stripANSI(f))).toBe(w); // exactly the glass, never more
+      expect(stripANSI(f).trim()).not.toBe(""); // never an empty row
+    }
+    expect(stripANSI(footerLine(10, "Gloam", FILE, muted, badge))).not.toContain("Gloam");
   });
   test("NO_COLOR: plain text, no escapes; padding kept (shape parity)", () => {
     const none = makeStyler(DRACULA_PALETTE, "none");
@@ -418,13 +427,20 @@ describe("tui — footerLine (identity left, affordance right)", () => {
     // label bare measured a footer two cells narrower than the glass's — and
     // missed exactly the overflow this test exists to catch.
     const padBadge = (s: string) => ` ${s} `;
-    for (let w = 20; w <= 160; w += 2) {
+    for (let w = 6; w <= 160; w += 2) {
       expect(displayWidth(hintsLine(w, plain))).toBeLessThanOrEqual(w);
       const footer = footerLine(w, "Gloam", longPath, plain, padBadge);
-      expect(displayWidth(footer)).toBeLessThanOrEqual(w); // never wider than the glass
-      if (w >= 20) expect(displayWidth(footer)).toBe(w); // and it fills the row exactly
-      expect(footer).toContain("? help"); // the affordance keeps the edge
+      // Exactly the glass, at every width — never a cell more (that is the
+      // wrap) and never a cell less (that is a row that stops at the edge).
+      expect(displayWidth(footer)).toBe(w);
+      // The affordance is the corner and the way out; it yields last, and only
+      // to elision, never to overflow.
+      if (w >= 16) expect(footer).toContain("? help");
+      else expect(footer.trim()).not.toBe("");
     }
+    // Below the floor the BADGE yields before the affordance — the exit leads.
+    expect(footerLine(16, "Gloam", longPath, plain, padBadge)).toContain("Gloam");
+    expect(footerLine(14, "Gloam", longPath, plain, padBadge)).not.toContain("Gloam");
   });
 });
 

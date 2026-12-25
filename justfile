@@ -325,6 +325,12 @@ dogfood-pending:
 dogfood-hint:
     @expect scripts/dogfood-heading-hint.exp
 
+# Glass at size
+[group('dogfood')]
+glass file cols *args:
+    #!/usr/bin/env bash
+    exec bun scripts/glass.ts "{{file}}" "{{cols}}" "$@"
+
 # Frame chord dogfood
 [group('dogfood')]
 dogfood-frame:

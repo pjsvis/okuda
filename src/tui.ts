@@ -789,8 +789,6 @@ export function footerLine(
   // width math above uses plain lengths).
   const markWidth = derefMark === undefined ? 0 : 2;
   const mark = derefMark === undefined ? "" : derefMark("\u00a7") + " ";
-  // Left: badge (label + 2 padding) + space + identity run + mark + folder/file.
-  const fixed = label.length + 2 + 1 + runWidth + markWidth;
   // **The footer is chrome and is held to the glass** (2026-12-25). It used to
   // clamp its gap at 1 and let the name run long: on a narrow pane the row went
   // past the edge, the terminal soft-wrapped it, the frame became a row taller
@@ -802,13 +800,38 @@ export function footerLine(
   // reserved corner column. (The badge painter adds the two padding cells the
   // math above counts — a split worth knowing: it made the footer one cell too
   // wide on 2026-12-25, which wrapped the row and scrolled the frame.)
-  const room = Math.max(1, width - fixed - rightText.length - 2);
-  const shown = elideToWidth(name, room);
+  // The chrome floor: the order things yield when the glass is too narrow to
+  // hold them. **The name** first (it is the longest and the least load-bearing),
+  // then **the badge label** (the app's own name — vanity), then the identity run,
+  // and the terminal state mark LAST but one: state outranks the label, because a
+  // reader can guess what app they are in and cannot guess they are dereferenced.
+  // The affordance is the frame's corner and the way out; it yields only to
+  // elision, never to overflow. (Below ~16 columns the badge and `? help` cannot
+  // both stand: the old code overflowed, wrapped, and scrolled the top margin even
+  // after the name was elided — the same defect one floor further down.)
+  const affordance = (tail: string): string =>
+    displayWidth(tail) + 1 > width ? elideToWidth(tail, Math.max(1, width - 1)) : tail;
+  const tail = affordance(rightText);
+  const tailW = displayWidth(tail);
+  const headVariants: [string, number][] = [
+    [badge(label) + " " + run + mark, label.length + 2 + 1 + runWidth + markWidth],
+    [run + mark, runWidth + markWidth],
+    [mark, markWidth],
+    ["", 0],
+  ];
+  const [head, headW] = headVariants.find(([, w]) => width >= w + 1 + tailW + 1) ?? ["", 0];
+  const fixed = headW;
+  // `- 2`: one cell of gap between the name and the affordance, one for the
+  // reserved corner column. (The badge painter adds the two padding cells the
+  // math above counts — a split worth knowing: it made the footer one cell too
+  // wide on 2026-12-25, which wrapped the row and scrolled the frame.)
+  const room = Math.max(0, width - fixed - tailW - 2);
+  const shown = room > 0 ? elideToWidth(name, room) : "";
   // Reserve the last column: Apple's rounded window corner clips the
   // bottom-right cell — the footer never writes it.
   const leftWidth = fixed + displayWidth(shown);
-  const gap = Math.max(1, width - leftWidth - rightText.length - 1);
-  return badge(label) + " " + run + mark + muted(shown) + " ".repeat(gap) + muted(rightText) + " ";
+  const gap = Math.max(head === "" ? 0 : 1, width - leftWidth - tailW - 1);
+  return head + muted(shown) + " ".repeat(gap) + muted(tail) + " ";
 }
 
 // ── I/O loop ──────────────────────────────────────────────────────────

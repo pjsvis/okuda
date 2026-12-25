@@ -50,6 +50,11 @@ into a new instance, `12`–`98` jump to a reference). The whole grammar is
   with no silcrows (on paper they cannot resolve) and the ink mirrored dark on
   white (paper is charged by the page), written to `tmp/paper/`.
   `--width <cols>` and `-o <out.pdf>` pass through: `just pdf docs/showcase.md`
+- `just glass <file> <cols> [rows]` — **what the screen holds** at that size, on a
+  real tmux pty: is the top margin blank, is the footer on the last row, is any row
+  wider than the glass. It is a gate (exit 1 on a defect), not a picture, because a
+  chrome row one cell too wide is a wrap — and a wrap only exists on a grid, where
+  `expect` reads bytes. Runs the source, never the built binary.
 - `just fresh` — is the binary on PATH this checkout's HEAD? (stale-binary gate)
 - `just search-smoke` — proves the gloam `-g` content search end to end, no TTY: freshness → merge → fzf. Custom scenario: `bash scripts/search-smoke.sh <query> <expected-path>`
 - `just search-replay` — opens the exact picker instance standalone: prints the entry stream + argv, then runs interactive fzf with nothing between you and it. Custom query: `just search-replay load bearing`
