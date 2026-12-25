@@ -203,6 +203,11 @@ export interface RenderOptions {
   silo?: string;
   callsign?: string;
   file?: string;
+  /** A declared condition's receipt — today the figure-ground pair, shown only
+   *  when a pair is declared (`BRF-LAUNCH-CONTRACT` phase 2). It rides the
+   *  identity header because it is provenance, not content: what this process
+   *  was told, beside where the document came from. Absent → no segment. */
+  receipt?: string;
 }
 
 // ── Mermaid pipe ─────────────────────────────────────────────────────
@@ -768,7 +773,7 @@ export async function renderDocument(
   // is a bonus on the glass. Absent segments collapse; none present → no
   // header at all, never a placeholder. Emitted downstream of the caller's
   // `scanReferences`, so the header's own callsign never re-enters the map.
-  const identity = [opts.silo, opts.callsign, opts.file].filter(
+  const identity = [opts.silo, opts.callsign, opts.file, opts.receipt].filter(
     (s): s is string => typeof s === "string" && s !== "",
   );
   if (identity.length === 0) return body;

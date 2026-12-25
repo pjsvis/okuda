@@ -6,6 +6,7 @@ import {
   oklchL,
   pairLine,
   pairLines,
+  paintDocument,
   pairReceipt,
   pairSpec,
   parsePair,
@@ -105,5 +106,68 @@ describe("pair — the line the ground is painted on", () => {
 
   test("the receipt states the declaration and the ink's ratio — one derivation", () => {
     expect(pairReceipt(pair)).toBe(`#221f1c/#d6cfc4 · ink ${ratio(pair.fg, pair.bg).toFixed(1)}:1`);
+  });
+});
+
+describe("pair — the override, on a real render (BRF-LAUNCH-CONTRACT phase 2)", () => {
+  const SRC = "# A heading\n\nProse with **strong**, *emphasis* and `code` in it.\n\n- a bullet\n- another\n";
+  const WIDTH = 40;
+
+  test("every line opens on the pair and carries its ground through every reset", async () => {
+    const { renderDocument } = await import("../src/render");
+    const rendered = await renderDocument(SRC, { width: WIDTH, color: "truecolor" });
+    const painted = paintDocument(rendered, pair, WIDTH);
+    const lines = painted.split("\n").filter((l) => l !== "");
+    expect(lines.length).toBeGreaterThan(3);
+    for (const line of lines) {
+      expect(line.startsWith(G(pair.bg))).toBe(true);
+      // One `48;2` in the prefix, then one after each internal reset — never a
+      // gap: a reset clears the background, so an unrepaired reset leaves the
+      // rest of the line on the glass's own ground.
+      for (const seg of line.split(`${ESC}[0m`).slice(1, -1)) {
+        expect(seg.startsWith(G(pair.bg))).toBe(true);
+      }
+      expect(line.endsWith(`${ESC}[0m`)).toBe(true);
+    }
+    expect(painted.endsWith("\n")).toBe(true); // the renderer's terminator survives
+  });
+
+  test("the body ink is the pair's — the one role a principal declares", async () => {
+    const { renderDocument } = await import("../src/render");
+    const { loadPalette } = await import("../src/palette");
+    const palette = { ...loadPalette(), body: pair.fg };
+    const withInk = await renderDocument(SRC, { width: WIDTH, palette, color: "truecolor" });
+    expect(withInk).toContain(I(pair.fg)); // prose carries the declared ink
+  });
+
+  test("a terminated document is not given a painted empty row", () => {
+    const painted = paintDocument("one\ntwo\n", pair, 10);
+    expect(painted.trimEnd().split("\n")).toHaveLength(2);
+  });
+
+  test("the receipt joins the identity header only when it is passed", async () => {
+    const { renderDocument } = await import("../src/render");
+    const base = { width: WIDTH, color: "none" as const, file: "docs/x.md" };
+    const without = await renderDocument(SRC, base);
+    const with_ = await renderDocument(SRC, { ...base, receipt: pairReceipt(pair) });
+    expect(without).not.toContain("#221f1c/#d6cfc4");
+    // The receipt is provenance, so it rides the identity line — and elides at
+    // the width budget like every other generated line (ADR-UNIVERSAL-ELISION-050),
+    // which at 40 columns cuts the ratio, never the declaration.
+    expect(with_.split("\n")[0]).toContain("#221f1c/#d6cfc4");
+    expect(with_.split("\n")[0]).toContain("docs/x.md · ");
+  });
+});
+
+describe("pair — the set-once declaration (OKUDA_PAIR)", () => {
+  test("absent or empty declares nothing — the parse is not a default", async () => {
+    const { declaredPair } = await import("../src/cli");
+    expect(declaredPair(undefined)).toBeNull();
+    expect(declaredPair("")).toBeNull();
+  });
+
+  test("a valid declaration parses to the same pair the flag would", async () => {
+    const { declaredPair } = await import("../src/cli");
+    expect(declaredPair("#221f1c/#d6cfc4")).toEqual(pair);
   });
 });

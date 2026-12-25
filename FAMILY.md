@@ -22,5 +22,5 @@ breaking change.
 
 | Binary | Core files |
 |---|---|
-| `okuda` | `src/ansi`, `src/launcher`, `src/palette`, `src/render`, `src/root`, `src/tui`, `src/vectors`, `src/width` |
+| `okuda` | `src/ansi`, `src/launcher`, `src/pair`, `src/palette`, `src/render`, `src/root`, `src/tui`, `src/vectors`, `src/width` |
 | `cahier` | `src/render`, `src/root` |

@@ -2,12 +2,19 @@
  * cli.ts — okuda entry point.
  *
  * Usage: okuda <file> [--watch] [--tui] [--no-color] [--palette <name>]
+ *        [--pair #bg/#fg]
  *        cat doc.md | okuda
  *
  *  - Terminal width: terminalCols() (handles Bun's columns=0 bug; fallback 80).
  *  - --watch: fs.watch + SIGWINCH re-render, debounced, screen cleared.
  *  - --no-color: same as NO_COLOR (plain text, identical line breaks).
  *  - --palette <name>: named preset (e.g. 'dracula' for glow parity).
+ *  - --pair '#bg/#fg': the comparison override — this process paints the
+ *    ground and the body ink into its own bytes (BRF-LAUNCH-CONTRACT phase 2).
+ *    `OKUDA_PAIR` is the set-once form; the flag wins over it. Not the
+ *    operating control: ADR-PAIR-HAS-A-HOME-092 puts that in the host's theme
+ *    slot, because a pair in argv cannot say which colour space it is read in.
+ *    --no-color outranks it — no colours means no pair, and no receipt either.
  *  - --symbols=plain: the ASCII repertoire, for a glass whose font lacks the
  *    symbol set (BRF-SYMBOL-PLAIN). `OKUDA_SYMBOLS=plain` is the set-once form.
  *    Default: okuda (LCARS identity).
@@ -28,6 +35,7 @@ import {
 } from "./root";
 import { CALLSIGN_SHAPE, deriveReferences, annotateSource, appendReferences } from "./vectors";
 import { terminalCols, terminalRows } from "./width";
+import { PAIR_SHAPE, paintDocument, pairReceipt, parsePair, type Pair } from "./pair";
 import { existsSync } from "node:fs";
 
 interface Args {
@@ -45,6 +53,8 @@ interface Args {
   /** Suppress the receipt — no silcrow paint, no References section
    *  (the paper rung). */
   noReferences: boolean;
+  /** The comparison override (`--pair` / `OKUDA_PAIR`), or null. */
+  pair: Pair | null;
   extra: string[];
 }
 
@@ -82,14 +92,29 @@ function readingWidth(declared: number | null): number {
 export function usageLine(asGloam: boolean): string {
   return asGloam
     ? "usage: gloam [<query words>] [-g <query>] [--entries <query>]\n       gloam <file>            (the launcher: search → read → loop)\n"
-    : "usage: okuda <file> [--watch] [--tui] [--no-color] [--palette <name>] [--width <cols>] [--no-references]\n       cat doc.md | okuda     (stdin, when it is not a TTY)\n";
+    : "usage: okuda <file> [--watch] [--tui] [--no-color] [--palette <name>] [--pair #bg/#fg] [--width <cols>] [--no-references]\n       cat doc.md | okuda     (stdin, when it is not a TTY)\n";
+}
+
+/** The set-once declaration (`OKUDA_PAIR`), parsed exactly as the flag is.
+ *  A malformed environment declaration is refused rather than ignored: an env
+ *  var is a declaration too, and silence would hand the reader the glass's own
+ *  ground while they believe they asked for a pair. Pure up to the refusal. */
+export function declaredPair(spec: string | undefined): Pair | null {
+  if (spec === undefined || spec === "") return null;
+  const parsed = parsePair(spec);
+  if (!parsed) {
+    process.stderr.write(`okuda: OKUDA_PAIR wants ${PAIR_SHAPE}, got '${spec}'\n`);
+    process.exit(1);
+  }
+  return parsed;
 }
 
 function parseArgs(argv: string[], asGloam: boolean): Args {
   const args: Args = {
     file: null, watch: false, noColor: false, tui: false, palette: null,
     symbols: process.env.OKUDA_SYMBOLS === "plain" ? "plain" : "rich",
-    grep: null, entries: null, width: null, noReferences: false, extra: [],
+    grep: null, entries: null, width: null, noReferences: false,
+    pair: declaredPair(process.env.OKUDA_PAIR), extra: [],
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
@@ -115,6 +140,16 @@ function parseArgs(argv: string[], asGloam: boolean): Args {
         process.exit(1);
       }
       args.symbols = v;
+    } else if (a === "--pair") {
+      // Fail-closed: a pair half-understood is a ground the reader did not ask
+      // for, so a malformed declaration stops the run and names the shape.
+      const raw = argv[++i] ?? "";
+      const parsed = parsePair(raw);
+      if (!parsed) {
+        process.stderr.write(`okuda: --pair wants ${PAIR_SHAPE}, got '${raw}'\n`);
+        process.exit(1);
+      }
+      args.pair = parsed;
     } else if (a === "--palette") {
       args.palette = argv[++i] ?? null;
       if (!args.palette) {
@@ -282,6 +317,15 @@ export async function main(opts: MainOptions = {}): Promise<void> {
     process.exit(1);
   }
   const palette = loadPalette(args.palette ? { name: args.palette } : undefined);
+  // The pair retires whenever the run emits no colour — `--no-color` outranks
+  // the declaration, and so do NO_COLOR and TERM=dumb: a pair is a colour
+  // declaration, and there are no colours. Retiring it retires the receipt too,
+  // because a receipt naming a ground the bytes never carried is a lie about
+  // the page. (NO_COLOR parity is the invariant; this is it applied.)
+  const pair = color === "none" ? null : args.pair;
+  // `body` is exactly the role a principal may declare (`src/palette.ts:80-82`):
+  // prose otherwise inherits the glass, and here the glass is the pair.
+  if (pair) palette.body = pair.fg;
   // Identity resolvers (BRF-STREAM-IDENTITY-HEADER): the streaming render
   // names itself, because its destination is unknown. Resolved once per
   // process; the header is added downstream of `scanReferences`, so its
@@ -334,14 +378,30 @@ export async function main(opts: MainOptions = {}): Promise<void> {
             silo: root?.badge,
             callsign: callsignFor(args.file) ?? undefined,
             file: displayPath(args.file),
+            // Only when declared: an undeclared run is byte-identical to
+            // yesterday's, and owes the reader no receipt.
+            ...(pair ? { receipt: pairReceipt(pair) } : {}),
           }
         : {}),
     });
     if (args.watch) {
       process.stdout.write("\x1b[2J\x1b[3J\x1b[H"); // clear + home
     }
-    process.stdout.write(out);
+    // The ground is painted into the bytes, not asked of the host: the pair is
+    // the override, and a flipped glass cannot be trusted to have flipped.
+    process.stdout.write(pair ? paintDocument(out, pair, width) : out);
   };
+
+  // The override is a streaming instrument, by decision: inside the TUI the
+  // ground belongs to the host (ADR-PAIR-HAS-A-HOME-092 — the pin), and two
+  // panes' tools cannot repaint each other's glass. Refused, not ignored: a
+  // declaration silently dropped is a ground the reader did not get.
+  if (args.tui && args.pair) {
+    process.stderr.write(
+      "okuda: --pair paints the streaming render; in the TUI the ground belongs to the host — install the pin (just pin <rung>) or use just fgp to compare grounds\n",
+    );
+    process.exit(1);
+  }
 
   // Control plane (brief: okuda-tui-control-plane). Gated: file present,
   // both streams are TTYs, colour not suppressed. Otherwise fall back to

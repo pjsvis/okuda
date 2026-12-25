@@ -26,6 +26,15 @@ Work cycle: **brief → branch → implement → check → review → debrief**
   the glass width declared. For anything that is not a terminal — an e-ink panel, a
   pager writing a fixed page, a pipe with no tty. (Bold and italic survive
   `--no-color` by design; strip SGR host-side if the sink paints escapes literally.)
+- `okuda <file> --pair '#bg/#fg'` — the **comparison override**: this process paints
+  the ground (`48;2`) and the body ink into its own bytes, and the identity line
+  carries the declaration and its ratio. `OKUDA_PAIR` is the set-once form; the flag
+  wins over it. It is *not* the operating control — the figure-ground pair belongs
+  in the host's theme slot, where a stored colour can say which colour space it is
+  read in (`ADR-PAIR-HAS-A-HOME-092`, `just pin <rung>`). Use this to see one
+  document on a ground the machine is not on; use `just fgp` to compare grounds side
+  by side. `--no-color` outranks it, and `--tui --pair` is refused: inside the
+  control plane the ground is the host's to own.
 
 **Leaving the control plane** — `q`, `Esc`, or double-tap `00`. The hints
 row leads with `00 off`: the exit is the first thing a help surface owes a

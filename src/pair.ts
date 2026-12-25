@@ -143,6 +143,16 @@ export function pairLines(lines: string[], pair: Pair, width: number): string[] 
   return lines.map((l) => pairLine(l, pair, width));
 }
 
+/** A rendered document, painted. The renderer ends with a newline; that empty
+ *  tail is a terminator, not a line, and painting it would append a ground-only
+ *  row the document does not have. Pure. */
+export function paintDocument(rendered: string, pair: Pair, width: number): string {
+  const terminated = rendered.endsWith("\n");
+  const lines = (terminated ? rendered.slice(0, -1) : rendered).split("\n");
+  const painted = pairLines(lines, pair, width).join("\n");
+  return terminated ? painted + "\n" : painted;
+}
+
 /** The receipt: what was declared, and the two numbers that make it
  *  checkable. Shown only when a pair is declared — an undeclared run owes the
  *  reader nothing (`pairSpec` + `ratio` here, so the receipt cannot disagree
