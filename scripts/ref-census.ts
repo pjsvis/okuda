@@ -46,13 +46,14 @@ const BASE = "main";
  *  undeclared stale branch is a siding; a declared one past its review date is
  *  one nobody looked at. Both are the same failure — nothing is watching. */
 const DECLARED: Record<string, { why: string; review: string }> = {
-  "feat/television-preview": {
-    why: "BRF-TELEVISION-PREVIEW — parked on television #999 (fzf-style pane envs); the branch dies unmerged when the FZF_PREVIEW_COLUMNS gap closes upstream",
-    // reviewed 2026-11-15 (rung-panel session): branch healthy, mirrored on
-    // origin, one commit; the gap is upstream's to close and unverifiable
-    // from here — re-dated, not resolved.
-    review: "2026-12-15",
-  },
+  // `feat/television-preview` was declared here from 2026-10-13 and dropped
+  // 2026-12-25 on the operator's call — the television consumer is history, so
+  // the upstream gap (#999 exporting FZF_PREVIEW_COLUMNS) stopped mattering.
+  // Its one unique commit, the OKUDA_WIDTH pin, never landed elsewhere under
+  // another hash: `OKUDA_WIDTH` appears nowhere in main's src/. It survives as
+  // the tag `archive/television-preview`, and the brief already sits on main at
+  // .archive/briefs/2026-09-30-brief-television-preview.md — the refusal is
+  // carried by the tag's message, the same way as the drop below.
   // `docs-reflow-quarantine` was declared here from 2026-11-15 and dropped
   // 2026-11-24 on the operator's call: its unique commit is refused, and the
   // commits survive as the tag `archive/docs-reflow-quarantine`. A dropped
