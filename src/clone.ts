@@ -265,6 +265,13 @@ export function cloneArgs(
   shell?: string,
   hint: EditHint | null = null,
 ): CloneSpec {
+  // The launch contract (BRF-LAUNCH-CONTRACT phase 3): a child is handed an
+  // ABSOLUTE document and the cwd, in every integration. A relative path is a
+  // promise about someone else's working directory, and the environment is not
+  // inherited across a pane — so both are written into the launch line, never
+  // implied. The pair is not among them: it lives in the host's theme slot now
+  // (ADR-PAIR-HAS-A-HOME-092), so a clone carries document and cwd only.
+  const absDoc = resolve(cwd, doc);
   const editCmd = (doc: string): string => {
     const ed = editor ?? process.env.OKUDA_EDITOR ?? process.env.EDITOR ?? "vi";
     // `+line` before the path, and only for the editors whose grammar takes
@@ -277,7 +284,7 @@ export function cloneArgs(
     // ── clone verbs (99) ──
     case "terminal":
       if (platform === "darwin") {
-        return { cmd: "osascript", args: ["-e", appleScript(cwd, `gloam ${shellQuote(doc)}`)] };
+        return { cmd: "osascript", args: ["-e", appleScript(cwd, `gloam ${shellQuote(absDoc)}`)] };
       }
       return { error: "the `terminal` integration is macOS-only — use ghostty, tmux, or cmd" };
     case "ghostty": {
@@ -285,27 +292,30 @@ export function cloneArgs(
       if ("error" in term) return term;
       // The terminal's shell has a bare environment — use an interactive
       // shell so the rc file sources PATH, aliases, etc.
+      // The `cd` is the half ghostty was missing: a terminal opens in its own
+      // default directory, so the document's directory has to be written into
+      // the command — an absolute document alone lands the pane somewhere else.
       return {
         cmd: term.cmd,
-        args: [...term.args, "-e", loginShell(shell), "-i", "-c", `gloam ${shellQuote(resolve(cwd, doc))}`],
+        args: [...term.args, "-e", loginShell(shell), "-i", "-c", `cd ${shellQuote(cwd)} && gloam ${shellQuote(absDoc)}`],
       };
     }
     case "tmux":
       if (!process.env.TMUX) {
         return { error: "the `tmux` integration needs a tmux session ($TMUX unset)" };
       }
-      return { cmd: "tmux", args: ["new-window", "-c", cwd, "gloam", doc] };
+      return { cmd: "tmux", args: ["new-window", "-c", cwd, "gloam", absDoc] };
     case "cmd": {
       const template = process.env.OKUDA_CLONE_CMD;
-      if (!template) return { error: "the `cmd` integration needs OKUDA_CLONE_CMD ($1 = the document)" };
-      return { cmd: "sh", args: ["-c", template, "okuda-clone", doc] };
+      if (!template) return { error: "the `cmd` integration needs OKUDA_CLONE_CMD ($1 = the document, $2 = the cwd)" };
+      return { cmd: "sh", args: ["-c", template, "okuda-clone", absDoc, cwd] };
     }
     case "herdr":
       return { error: "the `herdr` integration is specced, not built — see BRF-PORCH-MATRIX and the filter model" };
     // ── edit verb (88) ──
     case "edit-terminal": {
       if (platform === "darwin") {
-        return { cmd: "osascript", args: ["-e", appleScript(cwd, editCmd(doc))] };
+        return { cmd: "osascript", args: ["-e", appleScript(cwd, editCmd(absDoc))] };
       }
       return { error: "the `edit-terminal` integration is macOS-only — use ghostty-edit or tmux" };
     }
@@ -314,7 +324,7 @@ export function cloneArgs(
       if ("error" in term) return term;
       return {
         cmd: term.cmd,
-        args: [...term.args, "-e", loginShell(shell), "-i", "-c", editCmd(resolve(cwd, doc))],
+        args: [...term.args, "-e", loginShell(shell), "-i", "-c", `cd ${shellQuote(cwd)} && ${editCmd(absDoc)}`],
       };
     }
     default:

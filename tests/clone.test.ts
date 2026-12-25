@@ -36,10 +36,13 @@ describe("clone — the restricted grammar (ADR-031)", () => {
     const spec = cloneArgs("terminal", "docs/x.md", "darwin", "/silo");
     // Two quoting layers: the shell quotes are AppleScript-escaped
     // inside the do-script string — Terminal decodes them back to
-    // `cd "/silo" && gloam "docs/x.md"` before running the shell.
+    // `cd "/silo" && gloam "/silo/docs/x.md"` before running the shell.
+    // The document is absolute and the cwd is in the line
+    // (BRF-LAUNCH-CONTRACT phase 3): a reader's clone must land in the
+    // document's directory, not in whatever a new terminal opens on.
     expect(spec).toEqual({
       cmd: "osascript",
-      args: ["-e", 'tell application "Terminal" to do script "cd \\"/silo\\" && gloam \\"docs/x.md\\""'],
+      args: ["-e", 'tell application "Terminal" to do script "cd \\"/silo\\" && gloam \\"/silo/docs/x.md\\""'],
     });
   });
 
@@ -56,13 +59,13 @@ describe("clone — the restricted grammar (ADR-031)", () => {
     expect("error" in spec).toBe(true);
   });
 
-  test("cmd: OKUDA_CLONE_CMD is the whole integration, $1 = the doc", () => {
+  test("cmd: OKUDA_CLONE_CMD is the whole integration, $1 = the doc, $2 = the cwd", () => {
     const saved = process.env.OKUDA_CLONE_CMD;
     process.env.OKUDA_CLONE_CMD = "my-terminal-wrapper";
     const spec = cloneArgs("cmd", "docs/x.md", "darwin", "/silo");
     if (saved === undefined) delete process.env.OKUDA_CLONE_CMD;
     else process.env.OKUDA_CLONE_CMD = saved;
-    expect(spec).toEqual({ cmd: "sh", args: ["-c", "my-terminal-wrapper", "okuda-clone", "docs/x.md"] });
+    expect(spec).toEqual({ cmd: "sh", args: ["-c", "my-terminal-wrapper", "okuda-clone", "/silo/docs/x.md", "/silo"] });
   });
 
   test("herdr: specced, not built — the refusal says so", () => {
@@ -90,8 +93,9 @@ describe("clone — the restricted grammar (ADR-031)", () => {
       expect(args.args[1]).toBe("/bin/zsh");
       expect(args.args[2]).toBe("-i");
       expect(args.args[3]).toBe("-c");
+      expect(args.args[4]).toContain('cd "/silo" && ');
       expect(args.args[4]).toContain("gloam");
-      expect(args.args[4]).toContain("docs/x.md");
+      expect(args.args[4]).toContain('"/silo/docs/x.md"');
     }));
   });
 
@@ -126,7 +130,7 @@ describe("clone — the restricted grammar (ADR-031)", () => {
     const spec = cloneArgs("terminal", "docs/my doc.md", "darwin", "/my silo");
     const args = spec as { cmd: string; args: string[] };
     expect(args.args[1]).toContain('cd \\"/my silo\\"');
-    expect(args.args[1]).toContain('gloam \\"docs/my doc.md\\"');
+    expect(args.args[1]).toContain('gloam \\"/my silo/docs/my doc.md\\"');
   });
 });
 
@@ -234,7 +238,7 @@ describe("the editor — the declaration chain (88)", () => {
         { name: "vi", args: [], path: "/usr/bin/vi", gui: false },
         "darwin", "/silo", "/bin/zsh", null,
       ) as { cmd: string; args: string[] };
-      expect(vi.args[4]).toBe('vi "/silo/docs/x.md"');
+      expect(vi.args[4]).toBe('cd "/silo" && vi "/silo/docs/x.md"');
     }));
   });
 
@@ -286,7 +290,7 @@ describe("the editor — the declaration chain (88)", () => {
           { name, args: [], path: `/usr/bin/${name}`, gui: false },
           "darwin", "/silo", "/bin/zsh", { line: 47 },
         ) as { cmd: string; args: string[] };
-        expect(spec.args[4]).toBe(`${name} +47 "/silo/src/tui.ts"`);
+        expect(spec.args[4]).toBe(`cd "/silo" && ${name} +47 "/silo/src/tui.ts"`);
       }
     }));
   });
@@ -298,7 +302,7 @@ describe("the editor — the declaration chain (88)", () => {
         { name: "micro", args: [], path: "/usr/bin/micro", gui: false },
         "darwin", "/silo", "/bin/zsh", { line: 9 },
       ) as { cmd: string; args: string[] };
-      expect(spec.args[4]).toBe('micro "/silo/docs/x.md"');
+      expect(spec.args[4]).toBe('cd "/silo" && micro "/silo/docs/x.md"');
     }));
   });
 
@@ -387,7 +391,7 @@ describe("the terminal ladder (ADR-ENVIRONMENT-ANSWERS-068)", () => {
       withEnv({ TERMINAL: "kitty" }, () => {
         expect(cloneArgs("ghostty", "docs/x.md", "linux", "/silo", undefined, "/bin/bash")).toEqual({
           cmd: "kitty",
-          args: ["-e", "/bin/bash", "-i", "-c", 'gloam "/silo/docs/x.md"'],
+          args: ["-e", "/bin/bash", "-i", "-c", 'cd "/silo" && gloam "/silo/docs/x.md"'],
         });
       }),
     );
@@ -398,6 +402,59 @@ describe("the terminal ladder (ADR-ENVIRONMENT-ANSWERS-068)", () => {
       const spec = cloneArgs("ghostty", "docs/x.md", "linux", "/silo");
       expect(spec).toHaveProperty("error");
       expect(JSON.stringify(spec)).not.toContain("Ghostty.app");
+    });
+  });
+});
+
+describe("the launch line — document, cwd, and nothing else (BRF-LAUNCH-CONTRACT phase 3)", () => {
+  /** The spawn spec as the integration will run it: the command line if the
+   *  integration has one, else the argv vector joined for substrings. */
+  const lineOf = (spec: unknown): string => {
+    const s = spec as { cmd: string; args: string[] };
+    return [s.cmd, ...s.args].join(" ");
+  };
+
+  test("tmux: the document is absolute and the window is rooted in the cwd", () => {
+    withEnv({ TMUX: "/tmp/tmux-501/default,123,0" }, () => {
+      const spec = cloneArgs("tmux", "docs/x.md", "darwin", "/silo");
+      expect(spec).toEqual({ cmd: "tmux", args: ["new-window", "-c", "/silo", "gloam", "/silo/docs/x.md"] });
+    });
+  });
+
+  test("ghostty: the cd the integration was missing, and the absolute document", () => {
+    withoutTerminalEnv(() =>
+      withEnv({ TERMINAL: "ghostty" }, () => {
+        const spec = cloneArgs("ghostty", "docs/x.md", "linux", "/silo", undefined, "/bin/bash");
+        expect(lineOf(spec)).toContain('cd "/silo" && gloam "/silo/docs/x.md"');
+      }),
+    );
+  });
+
+  test("cmd: $1 is the absolute document and $2 is the cwd", () => {
+    withEnv({ OKUDA_CLONE_CMD: "printf %s %s" }, () => {
+      const spec = cloneArgs("cmd", "docs/x.md", "linux", "/silo") as { cmd: string; args: string[] };
+      expect(spec.args.slice(2)).toEqual(["okuda-clone", "/silo/docs/x.md", "/silo"]);
+    });
+  });
+
+  test("no integration carries a pair — the pair lives in the host (ADR-PAIR-HAS-A-HOME-092)", () => {
+    // Two fields, not three: a clone hands over the document and the cwd. The
+    // pair is in the theme slot now, so putting it back in a launch line would
+    // be a second, incomplete declaration of the same fact.
+    for (const integration of ["tmux", "ghostty", "cmd"]) {
+      withEnv({ TMUX: "x", OKUDA_CLONE_CMD: "true", TERMINAL: "ghostty" }, () => {
+        const line = lineOf(cloneArgs(integration, "docs/x.md", "linux", "/silo"));
+        expect(line).not.toContain("48;2");
+        expect(line).not.toContain("--pair");
+        expect(line).not.toContain("OKUDA_PAIR");
+      });
+    }
+  });
+
+  test("a relative document is resolved against the cwd, once", () => {
+    withEnv({ TMUX: "x" }, () => {
+      const spec = cloneArgs("tmux", "../other/doc.md", "darwin", "/silo/briefs") as { args: string[] };
+      expect(spec.args).toContain("/silo/other/doc.md");
     });
   });
 });

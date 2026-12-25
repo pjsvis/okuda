@@ -996,16 +996,21 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     }
     const doc = currentFile;
     const integration = process.env.OKUDA_CLONE ?? "ghostty";
-    const spec = cloneArgs(integration, doc);
+    // The launch contract, at the call site: this reader's cwd is what the child
+    // inherits, and cloneArgs writes it into the line (BRF-LAUNCH-CONTRACT).
+    const cwd = process.cwd();
+    const abs = resolve(cwd, doc);
+    const spec = cloneArgs(integration, doc, process.platform, cwd);
     if ("error" in spec) {
       // Fall back to the inline tmux / OKUDA_CLONE_CMD paths for
-      // integrations cloneArgs doesn't know (legacy compat).
+      // integrations cloneArgs doesn't know (legacy compat) — under the same
+      // contract, so a fallback cannot quietly hand over a relative path.
       if (process.env.TMUX) {
-        const r = Bun.spawnSync(["tmux", "new-window", "-c", process.cwd(), "gloam", doc]);
+        const r = Bun.spawnSync(["tmux", "new-window", "-c", cwd, "gloam", abs]);
         if (r.exitCode === 0) flash(`cloned: ${doc}`, "state-ok");
         else flash(`clone failed (tmux new-window exit ${r.exitCode})`);
       } else if (process.env.OKUDA_CLONE_CMD) {
-        const r = Bun.spawnSync(["sh", "-c", process.env.OKUDA_CLONE_CMD, "okuda-clone", doc]);
+        const r = Bun.spawnSync(["sh", "-c", process.env.OKUDA_CLONE_CMD, "okuda-clone", abs, cwd]);
         if (r.exitCode === 0) flash(`cloned: ${doc}`, "state-ok");
         else flash(`clone failed (OKUDA_CLONE_CMD exit ${r.exitCode})`);
       } else {
