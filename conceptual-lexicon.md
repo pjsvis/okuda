@@ -496,6 +496,40 @@ something was deleted.
   could use it verbatim — and it is recorded here first because this silo paid
   for it in a November.
 
+* **Regularise**: to put a drifted viewport back into its canonical state — a
+  heading at the top of the reading area — **without needing a memory of where you
+  were** (`[[`; `snapFrame`'s backward ergonomic, `src/frames.ts:57`; the motions
+  table, `docs/keymap.md:124`). The verb completes a three-stride ladder: **the
+  scan steps the headers** (`]]`), **the page reads the hidden** (`␣`/`b` — one
+  glass of height−1 with the seam line shown twice, `src/frames.ts:75`), **the
+  regularise repairs the drift** — and the drift is the viewport's, never the
+  reader's: paging on for more of a section leaves its header mid-glass, and one
+  press raises it. The distinction the term exists to draw is between *moving the
+  document* and *presenting it*: scrolling-and-reversing is a loop that needs a
+  record of where the reader was, while a canonical state is defined by the
+  document — so it is reachable from anywhere, and from no history at all. The
+  reader is still; the text is presented.
+  **Test:** from anywhere inside a frame in a document that has headings, press
+  `[[` **once** — a heading must be at row 0 of the reading area. If regaining a
+  canonical viewport costs more presses, or costs a memory of where you were, the
+  verb has failed and the behaviour is scrolling wearing the word.
+  **Boundary (named, not papered over):** a document with no headings has no
+  canonical state, so `[[` is a no-op there and the term has no referent; and at
+  the tail the clamp wins — a heading cannot be raised above the document's end —
+  so the last frames regularise to "on the glass", not "at the top"
+  (`tests/frames-journey.test.ts` pins both).
+  **Prior art:** vim's `[[`/`]]` section motions, which the key is inherited from,
+  and vim's `zt` (recenter so the current line is at the top) — the two halves
+  this term fuses into one gesture; plus the pager practice of jumping to a
+  section and then top-aligning it, done in two commands there and one here.
+  **Coined 2026-12-25** in the principal's own words, after the modes were
+  subtracted: *"we are not scrolling and reversing — instead we are scanning and
+  paging and regularising"* (`decisions/099-the-keymap-subtracts.md` is the
+  subtraction that made it sayable).
+  *Register:* by the inclusion test this term reads **general** — any reader with
+  a keyboard and a frame rule could use it — recorded here first because this silo
+  paid for it in months of a mode it did not need.
+
 ---
 
 ## Register open — the gathering
