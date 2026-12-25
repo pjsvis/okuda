@@ -385,7 +385,10 @@ export async function main(opts: MainOptions = {}): Promise<void> {
         : {}),
     });
     if (args.watch) {
-      process.stdout.write("\x1b[2J\x1b[3J\x1b[H"); // clear + home
+      // Clear, home, and the breathing room: a surface that wipes its own screen
+      // pays its own top margin. The document no longer carries one (the same
+      // row, one owner — `finalize` in src/render.ts says why).
+      process.stdout.write("\x1b[2J\x1b[3J\x1b[H\n");
     }
     // The ground is painted into the bytes, not asked of the host: the pair is
     // the override, and a flipped glass cannot be trusted to have flipped.

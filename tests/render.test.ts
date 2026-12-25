@@ -20,8 +20,10 @@ describe("render — headings", () => {
     expect(out).toContain("\x1b[48;2;189;147;249m\x1b[38;2;189;147;249m#\x1b[0m");
     // Rest of line (space + text) in heading colour bold.
     expect(out).toContain("\x1b[38;2;189;147;249;1m Title\x1b[0m");
-    expect(lines(out)[0]).toBe("");
-    expect(lines(out)[2]).toBe("");
+    // No leading blank (2026-12-25): a document starts at its first line, and
+    // breathing room is a surface's to pay. The blank AFTER the heading stands.
+    expect(lines(out)[0]).not.toBe("");
+    expect(lines(out)[1]).toBe("");
   });
 
   test("H4+ renders the Glow way: marker badged + heading colour", async () => {
@@ -104,7 +106,7 @@ describe("render — heading RHS chip (right-edge tab)", () => {
     const w = 40;
     const out = await render("# Title\n\nbody", w);
     expect(out).toContain(CHIP);
-    const hdr = lines(out)[1]!; // line 0 is the leading blank
+    const hdr = lines(out)[0]!;
     expect(hdr.endsWith(CHIP)).toBe(true);
     // The chip lines up with the body's right margin: content_width +
     // left_margin = (w-4) + 2 = w-2.
@@ -114,7 +116,7 @@ describe("render — heading RHS chip (right-edge tab)", () => {
   test("short header still gets the chip at the content boundary", async () => {
     const w = 20;
     const out = await render("# Hi", w);
-    const hdr = lines(out)[1]!;
+    const hdr = lines(out)[0]!;
     expect(hdr.endsWith(CHIP)).toBe(true);
     // The chip lines up with the body's right margin, not floating past it.
     expect(displayWidth(stripANSI(hdr))).toBe(w - 2);
@@ -225,9 +227,9 @@ describe("render — heading RHS chip (right-edge tab)", () => {
     const h3 = await render("### Three", 40);
     // The RHS chip is the H1 unit, constant — a fixed reference the LHS
     // badge (which grows with level) is measured against.
-    expect(lines(h1)[1]).toEndWith(CHIP);
-    expect(lines(h2)[1]).toEndWith(CHIP);
-    expect(lines(h3)[1]).toEndWith(CHIP);
+    expect(lines(h1)[0]).toEndWith(CHIP);
+    expect(lines(h2)[0]).toEndWith(CHIP);
+    expect(lines(h3)[0]).toEndWith(CHIP);
   });
 });
 
@@ -536,7 +538,7 @@ describe("render — code fences", () => {
   test("interior blank lines preserved", async () => {
     const out = await render("```\na\n\nb\n```");
     const stripped = lines(out).map((l) => stripANSI(l));
-    expect(stripped.slice(0, 5)).toEqual(["", "    a", "", "    b", ""]);
+    expect(stripped.slice(0, 4)).toEqual(["    a", "", "    b", ""]);
     // The block terminator follows: two chips bookend a muted rail.
     expect(stripped.filter((l) => l !== "").at(-1)).toMatch(/^ {2}█ ─+ █$/);
   });
@@ -969,7 +971,10 @@ describe("render — stream identity header (BRF-STREAM-IDENTITY-HEADER)", () =>
 
   test("no identity at all → no header, never a placeholder", async () => {
     const out = await run({});
-    expect(lines(out)[0]).toBe(""); // the usual leading blank stands
+    // No header, no placeholder, and no leading blank either: the document
+    // begins at its first line (2026-12-25).
+    expect(lines(out)[0]).not.toBe("");
+    expect(stripANSI(lines(out)[0]!)).toContain("Title");
     expect(out).not.toContain("·");
   });
 

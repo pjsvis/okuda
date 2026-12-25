@@ -15,8 +15,9 @@ describe("render — tables (uniform presentation policy)", () => {
     const ls = out.split("\n").map((l) => l.trim() === "" ? "" : l);
     // header row: pine bold
     expect(out).toContain("\x1b[38;2;189;147;249;1m");
-    // rule under header (shifted by top margin line, prefixed by 2-char margin)
-    expect(ls[2]).toMatch(/^  \x1b\[38;2;88;88;88m─+/);
+    // rule under the header (prefixed by the 2-char margin; no leading blank
+    // line since 2026-12-25 — the document starts at its first line)
+    expect(ls[1]).toMatch(/^  \x1b\[38;2;88;88;88m─+/);
     // amber key column
     expect(out).toContain("\x1b[38;2;255;255;135;1m");
     // blank line between body rows

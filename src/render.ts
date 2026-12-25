@@ -638,7 +638,7 @@ export async function renderDocument(
     // thing that can go. `20 cols · 8 here` keeps the contrast that makes it
     // readable as a requirement rather than a report of the pane.
     const note = ` ${MIN_RENDER_WIDTH} cols · ${opts.width} here`;
-    return "\n  " + elideToWidth(`${glyph}${styler.role("muted", note)}`, Math.max(1, opts.width - 2)) + "\n";
+    return "  " + elideToWidth(`${glyph}${styler.role("muted", note)}`, Math.max(1, opts.width - 2)) + "\n";
   }
 
   const ctx: Ctx = {
@@ -785,7 +785,11 @@ export async function renderDocument(
   // rendered 42 columns and the terminal soft-wrapped it — a generated line is
   // no more entitled to wrap than an authored one.
   const named = elideToWidth(styler.role("muted", identity.join(" \u00b7 ")), ctx.width);
-  return "  " + named + "\n" + body;
+  // The blank under the identity line is the HEADER's separator, written here and
+  // owned here. It used to be the document's own leading blank line, borrowed:
+  // when that line was removed (2026-12-25 — breathing room is a surface's, not a
+  // document's) the header would have run straight into its first block.
+  return "  " + named + "\n\n" + body;
 }
 
 /**
@@ -2932,6 +2936,15 @@ function finalize(rendered: string, styler: ReturnType<typeof makeStyler>): stri
     .split("\n")
     .map((l) => (l === "" ? "" : "  " + l))
     .join("\n");
-  // Leading blank line — Glow parity: breathing room above the doc.
-  return "\n" + margined.replace(/\n+$/, "") + "\n";
+  // **No leading blank line** (reversed 2026-12-25, was "Glow parity: breathing
+  // room above the doc"). Breathing room is a property of a SURFACE, not of a
+  // document: a file does not begin with a blank line, and emitting one made the
+  // glass pay for the same row twice — chrome margin above, document line below
+  // — with the document's copy scrollable and the chrome's not, which is how the
+  // top edge read as one blank or two depending on where the reader had scrolled
+  // (td-243136's follow-up, seen by the principal as "an edge effect").
+  // A surface that clears its own screen and wants the row adds it there:
+  // `--watch` does (`src/cli.ts`). The TUI adds its margin as chrome
+  // (`TOP_MARGIN`, `src/tui.ts`). One mechanism, one owner.
+  return margined.replace(/\n+$/, "") + "\n";
 }

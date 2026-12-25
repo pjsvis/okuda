@@ -23,9 +23,9 @@ const SURFACED =
 /** Below-cap goldens, captured before BRF-WRAP-AT-CAP — the fit path and the
  *  narrow-glass cut must be byte-identical, asserted not assumed. */
 const GOLDEN_A30 =
-  "\n  \u001b[1mElement\u001b[0m  │ \u001b[1mChannel\u001b[0m    │ \u001b[1mR\u001b[0m…\n  ──────────────────────────\n\n  \u001b[1mheading\u001b[0m    structural   p…\n\n  \u001b[1memphasis\u001b[0m   emphasis     y…\n\n  ──────────────────────────\n\n  █ ────────────────────── █\n";
+  "  \u001b[1mElement\u001b[0m  │ \u001b[1mChannel\u001b[0m    │ \u001b[1mR\u001b[0m…\n  ──────────────────────────\n\n  \u001b[1mheading\u001b[0m    structural   p…\n\n  \u001b[1memphasis\u001b[0m   emphasis     y…\n\n  ──────────────────────────\n\n  █ ────────────────────── █\n";
 const GOLDEN_B120 =
-  "\n  \u001b[1ma\u001b[0m       │ \u001b[1mb\u001b[0m\n  ────────────────────\n\n  \u001b[1mone two\u001b[0m   three four\n\n  ────────────────────\n\n  █ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── █\n";
+  "  \u001b[1ma\u001b[0m       │ \u001b[1mb\u001b[0m\n  ────────────────────\n\n  \u001b[1mone two\u001b[0m   three four\n\n  ────────────────────\n\n  █ ──────────────────────────────────────────────────────────────────────────────────────────────────────────────── █\n";
 const BELOW_A =
   "| Element | Channel | Role |\n|---|---|---|\n" +
   "| heading | structural | purple bold |\n| emphasis | emphasis | yellow italic |\n";
