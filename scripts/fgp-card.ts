@@ -28,6 +28,7 @@
 import { renderDocument } from "../src/render";
 import { type Palette } from "../src/palette";
 import { displayWidth } from "../src/width";
+import { pairLine } from "../src/pair";
 import { okudaPalette, PAIRS, surfaceVerdict, type Pair } from "./contrast";
 
 const ESC = "\x1b";
@@ -71,24 +72,10 @@ export interface Patch {
   lines: string[];
 }
 
-const rgb = (hex: string): [number, number, number] => {
-  const s = hex.replace("#", "");
-  return [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];
-};
-
-const ground = (hex: string): string => `${ESC}[48;2;${rgb(hex).join(";")}m`;
-const ink = (hex: string): string => `${ESC}[38;2;${rgb(hex).join(";")}m`;
-
-/** Why the ground is re-applied after every reset: a role span ends with
- *  `\x1b[0m`, which clears `48;2` with it, so one prefix per line leaves the rest
- *  of that line on the glass's own ground — a card lying about half its patch. */
-export function paintLine(line: string, pair: { bg: string; fg: string }, width: number): string {
-  const g = ground(pair.bg);
-  const i = ink(pair.fg);
-  const body = line.replaceAll(`${ESC}[0m`, `${ESC}[0m${g}${i}`);
-  const pad = Math.max(0, width - displayWidth(line));
-  return `${g}${i}${body}${" ".repeat(pad)}${ESC}[0m`;
-}
+/** The card's patch is the pair's line, and the override's line is the same
+ *  function (`src/pair.ts`): one painting rule, so a card and a process cannot
+ *  disagree about where the ground stops. */
+export { pairLine as paintLine };
 
 /** The header line. The numbers come from `contrast.ts`, never from a second
  *  calculation — a card whose arithmetic disagreed with `just surface` would be a
@@ -121,7 +108,7 @@ export async function fgpPatches(
       rung,
       pair,
       header: header(rung, pair, name),
-      lines: color === "none" ? plain : plain.map((l) => paintLine(l, pair, width)),
+      lines: color === "none" ? plain : plain.map((l) => pairLine(l, pair, width)),
     });
   }
   return out;

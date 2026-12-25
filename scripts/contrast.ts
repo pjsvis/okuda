@@ -25,6 +25,12 @@
 import { DRACULA_PALETTE, type Palette } from "../src/palette";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+// The measurement lives in `src/pair.ts` — one home, re-exported here so the
+// ladder's callers do not know it moved (BRF-LAUNCH-CONTRACT phase 1). The
+// printed numbers must not change: `just surface`/`contrast`/`lightcard`/
+// `headroom` are the referee.
+import { luminance, oklch, oklchL, ratio, type Oklch } from "../src/pair";
+export { luminance, oklch, oklchL, ratio, type Oklch };
 
 export interface Pair {
   /** The rung's number. `0` is the control: the terminal's shipped default. */
@@ -64,61 +70,6 @@ export const PAIRS: Pair[] = [
   { n: 9, name: "deeper again — the floor test", bg: "#1c1a17", fg: "#d6cfc4" },
 ];
 
-const hex2rgb = (h: string): [number, number, number] => {
-  const s = h.replace("#", "");
-  return [
-    parseInt(s.slice(0, 2), 16),
-    parseInt(s.slice(2, 4), 16),
-    parseInt(s.slice(4, 6), 16),
-  ];
-};
-
-/** Linear-light relative luminance, WCAG 2.0. */
-const lin = (c: number): number => {
-  const v = c / 255;
-  return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-};
-
-export const luminance = (hex: string): number => {
-  const [r, g, b] = hex2rgb(hex).map(lin) as [number, number, number];
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-/** WCAG 2.0 contrast ratio, 1–21. Order-free. */
-export const ratio = (a: string, b: string): number => {
-  const ya = luminance(a);
-  const yb = luminance(b);
-  const [hi, lo] = ya > yb ? [ya, yb] : [yb, ya];
-  return (hi + 0.05) / (lo + 0.05);
-};
-
-/** OKLCH lightness (the L of `oklch(L C H)`), via sRGB → linear → LMS → Lab. */
-export interface Oklch {
-  /** Perceptual lightness, 0–1. */
-  L: number;
-  /** Chroma. Below about 0.002 the colour is achromatic, and its hue is noise. */
-  C: number;
-  /** Hue angle in degrees, 0–360. Meaningless when `C` is noise. */
-  h: number;
-}
-
-/** The whole triple, via sRGB → linear → LMS → Lab → LCh. `L` alone is the
- *  comfort axis; `h` is the character (warm grounds ~67°, cool ~264°) and `C`
- *  is why the warm grounds read soft — they carry a third of the chroma. */
-export const oklch = (hex: string): Oklch => {
-  const [r, g, b] = hex2rgb(hex).map(lin) as [number, number, number];
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  const h = (Math.atan2(B, A) * 180) / Math.PI;
-  return { L, C: Math.hypot(A, B), h: h < 0 ? h + 360 : h };
-};
-
-/** OKLCH lightness (the L of `oklch(L C H)`), the axis every caller wanted. */
-export const oklchL = (hex: string): number => oklch(hex).L;
 
 export interface Rendered {
   /** The hex the browser (or terminal) will actually paint. */
