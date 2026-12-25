@@ -71,6 +71,12 @@ a regression.
 
 - **One sentence describes the motions**: the unit is the key's. A reader who
   presses `j` after a jump gets the same delta as before it.
+- **The chord's direction is read off the hand.** `]` is the right-hand bracket
+  and right is forward for a left-to-right reader, so `]]` needs no legend and
+  no history — it had that geometry while the modes were still in the way. The
+  operator's verdict after the subtraction (2026-12-25): *"everything seems
+  more sensible and predictable now"*, and the confusion it replaces was named
+  exactly: *"between modes and keystrokes"*.
 - **`␣`/`b` never hide a seam line**, in every document and every prelude.
 - **Two fewer verbs** in the grammar, the dispatch and the page that referees
   them — and `01`/`02` stop being the one pair of keys whose spelling lies about

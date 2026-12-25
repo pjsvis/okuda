@@ -54,6 +54,12 @@ briefs: []
   was wrong: `]]` was put in the one-shot slot for looking like a digit, and
   became unrepeatable by placement rather than by decision. The general form:
   **the class of a thing is not its spelling.**
+- **A convention is justified by the hand, not by history.** The operator's
+  reading of `]]` after the fix (2026-12-25): *the right-hand bracket is
+  forward for a left-to-right reader* — a perceptual property, true before the
+  subtraction and hidden by it. The confusion the modes produced was named
+  precisely: *between modes and keystrokes*. That is the cost of hidden state:
+  the reader cannot tell which layer refused them.
 - **The fixture is part of the dogfood.** The ticket's dependency chain said
   the demo would serve as the fixture; the demo is a menu, with one heading.
   A dogfood that drives a document the silo edits fails for reasons that are

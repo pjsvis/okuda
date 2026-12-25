@@ -111,7 +111,7 @@ motions are dispatch, stable, and not assignments under
 discussion. They differ from the numbered keys in kind, not just
 count — no buffer, no token; one key, one unit. The unit belongs
 to the key, so the same press produces the same delta after any
-prelude — a `01`, a jump, a `[[`: nothing remaps what j means.
+prelude — a `03`, a jump, a `[[`: nothing remaps what j means.
 
 | Key | Motion |
 | --- | ----- |
@@ -128,6 +128,13 @@ prelude — a `01`, a jump, a `[[`: nothing remaps what j means.
 | q | quit — also Ctrl-C |
 | ? | toggle the verbose hints row |
 | ESC | cancel a pending token |
+
+The bracket pair keeps the keyboard's own geometry: `]` is the right-hand
+bracket, and right is forward for a left-to-right reader — the direction is
+read off the hand rather than remembered from vim. It was legible all along;
+what made it feel arbitrary was the modes standing between the press and its
+effect (dogfood verdict, 2026-12-25: *"everything seems more sensible and
+predictable now"*).
 
 ## The pocket ledger — where assignments are discussed
 
