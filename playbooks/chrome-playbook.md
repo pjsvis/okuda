@@ -5,6 +5,8 @@ callsign: PLY-CHROME
 
 # Chrome Playbook
 
+**Date:** 2026-08-25
+
 ## What this is
 
 The chrome-playbook captures the *viewer-side* conventions — the

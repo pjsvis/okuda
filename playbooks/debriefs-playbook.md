@@ -5,6 +5,8 @@ callsign: PLY-DEBRIEFS
 
 # Debriefs Playbook
 
+**Date:** 2026-08-20
+
 ## Purpose
 
 A debrief is a retrospective written after completing significant work. It captures what was built, what went wrong, and what was learned — so the next session starts from evidence, not folklore.

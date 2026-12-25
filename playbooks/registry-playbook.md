@@ -5,6 +5,8 @@ callsign: PLY-REGISTRY
 
 # Registry Playbook — Document Index System
 
+**Date:** 2026-08-20
+
 ## Principle
 
 **If it accumulates files, it gets an index.**

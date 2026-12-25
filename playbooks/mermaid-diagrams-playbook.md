@@ -5,6 +5,8 @@ callsign: PLY-MERMAID-DIAGRAMS
 
 # Mermaid diagrams playbook — authoring for the SpaceXAi renderer
 
+**Date:** 2026-09-01
+
 ## What this is
 
 How to author mermaid fences that render well through okuda, what the

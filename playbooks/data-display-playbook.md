@@ -5,6 +5,8 @@ callsign: PLY-DATA-DISPLAY
 
 # The Data Display Playbook
 
+**Date:** 2026-10-27
+
 Dense telemetry in text: bars, sparklines, textures, status marks. Written after
 `BRF-ARTPACK-AESTHETICS` and `BRF-DENSE-DYNAMIC` were extracted and archived — two
 draft briefs, 71 lines between them, proposing roughly the same thing in different

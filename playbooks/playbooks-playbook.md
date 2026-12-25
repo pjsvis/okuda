@@ -5,6 +5,8 @@ callsign: PLY-DOC
 
 # The Process Playbook
 
+**Date:** 2026-08-20
+
 ## Purpose
 
 This playbook owns **the knowledge system**: which artefact a piece of thinking

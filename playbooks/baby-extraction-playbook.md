@@ -5,6 +5,8 @@ callsign: PLY-BABY-EXTRACTION
 
 # The Baby Extraction Playbook
 
+**Date:** 2026-09-07
+
 ## When to use this
 
 When a capability you reach for gets spec'd as an over-engineered plan,

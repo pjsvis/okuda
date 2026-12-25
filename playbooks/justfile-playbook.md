@@ -5,6 +5,8 @@ callsign: PLY-JUSTFILE
 
 # Justfile Playbook
 
+**Date:** 2026-08-22
+
 ## What the Justfile Is
 
 The justfile is the **facade of the silo**: the single public interface to the repository. Users and agents reach the workflow through `just <recipe>` and nothing else. All logic lives behind the facade in `scripts/` — recipes are one-line delegations, never implementations.

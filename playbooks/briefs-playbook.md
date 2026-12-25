@@ -5,6 +5,8 @@ callsign: PLY-BRIEFS
 
 # Briefs Playbook
 
+**Date:** 2026-08-20
+
 ## What a Brief Is
 
 A brief is the **record of intent** for a piece of work: what we will do, why, what "done" means, and what to watch out for. It is written before the work; the work is the execution of the brief. ADRs and debriefs on the same subject **reference** it — they do not derive from it. An ADR records a choice made *during* the work, a debrief records what happened *after* it, and neither follows from the brief's intent. The difference matters: a decision is a judgement made under what you knew at the time, not a consequence of the plan.

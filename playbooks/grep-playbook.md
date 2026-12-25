@@ -5,6 +5,8 @@ callsign: PLY-GREP
 
 # Grep Playbook — the probe instrument, and its two traps
 
+**Date:** 2026-09-30
+
 grep is the instrument of first resort when probing logs, sources, and
 captured output. On macOS/BSD its defaults carry two traps that fail the
 same way: **silence**. Exit 1, no output — indistinguishable, at a glance,

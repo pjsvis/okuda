@@ -5,6 +5,8 @@ callsign: PLY-AUTHORING
 
 # Authoring Playbook
 
+**Date:** 2026-08-25
+
 ## What this is
 
 A playbook for the markdown **authoring style** okuda is tuned to render. Most markdown documents in this silo are created by AI agents; a playbook gives them a house style to write to instead of the CommonMark default. The renderer is tuned to this style; the style is tuned to the renderer; the calming effect lives in the coupling. Neither half works alone.

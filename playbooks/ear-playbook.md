@@ -5,6 +5,8 @@ callsign: PLY-EAR
 
 # Ear Playbook — getting a document spoken
 
+**Date:** 2026-09-14
+
 ## What this is
 
 How a document in this silo reaches a voice. Three stages, three owners:

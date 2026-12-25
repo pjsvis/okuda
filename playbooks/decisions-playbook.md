@@ -5,6 +5,8 @@ callsign: PLY-DECISIONS
 
 # Decisions Playbook
 
+**Date:** 2026-08-20
+
 ## Purpose
 
 An **Architecture Decision Record (ADR)** captures a significant choice — the *why* behind the *what*. Unlike briefs (aspirational, written before) and debriefs (retrospective, written after), ADRs are written *during* execution, at the moment of decision.

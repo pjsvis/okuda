@@ -5,6 +5,8 @@ callsign: PLY-CRAFT
 
 # Craft Playbook
 
+**Date:** 2026-10-12
+
 ## Purpose
 
 The **craft pass** is one of the two reviews (`system.md`, *Craft pass and safety

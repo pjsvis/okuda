@@ -5,6 +5,8 @@ callsign: PLY-GLOAM-PREVIEW
 
 # Gloam Preview Playbook
 
+**Date:** 2026-09-29
+
 How to write markdown with a live render beside it — editor on the left,
 Gloam on the right, no mouse, no browser, no third-party preview pane.
 

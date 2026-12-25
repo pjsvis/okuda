@@ -5,6 +5,8 @@ callsign: PLY-HERDR-CAST
 
 # Herdr cast playbook — casting documents to panes, scripting the host
 
+**Date:** 2026-08-31
+
 ## What this is
 
 How to cast a silo document to a Herdr pane from a session, and how to

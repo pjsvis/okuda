@@ -5,6 +5,8 @@ callsign: PLY-SILO
 
 # Silo Playbook
 
+**Date:** 2026-08-20
+
 A **silo** is a self-contained project directory with named compartments,
 each carrying a single responsibility. A silo contains all the "stuff" —
 content, configs, playbooks, scripts, indexes — organised so an agent can
