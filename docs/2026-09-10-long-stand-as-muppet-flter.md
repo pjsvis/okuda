@@ -106,13 +106,11 @@ area
 
 Here is the raw, uncarved block for the post—built to capture the field mechanics, friction, and epistemics before we sculpt it into final editorial form.
 
----
 
 # Cognition in the Wild: Tire Pressures, Slipfaces, and the Muppet Filter
 
 **Working Subtitle:** *Why the most dangerous failure mode in high-hazard environments isn’t making a mistake—it’s refusing to update your mental model.*
 
----
 
 ### Phase 1: The Category Error (The Morning Stand-Up)
 
@@ -134,7 +132,6 @@ When the senior crew walked the recruit through the physics, the issue wasn't th
 
 In the field, that attitude flags the "Muppet Filter." He was treating a living, non-linear environment as a deterministic spreadsheet.
 
----
 
 ### Phase 2: The Edge Failure (The Traverse)
 
@@ -148,7 +145,6 @@ I took it six inches too wide.
 
 The uncompacted shoulder gave way under the offside tires. The truck listed hard to port—heeling over past ten degrees, resting precariously on an unstable slipface with a 100-foot sheer drop immediately below.
 
----
 
 ### Phase 3: The Fork in the Decision Tree
 
@@ -158,8 +154,6 @@ At this point, human systems usually break down through **compounding friction**
 2. **Shift human mass to the high side.** Evacuate the cab immediately out the high, cat-track side rather than opening the downhill door and unsettling the center of gravity.
 3. **Reject the "Near-Miss Cowboy."** The geophone line boss rolled up in his buggy, took a casual look, and offered the classic field poison: *"I can just drive her out, shway-shway, no problem."* It was the siren song of saving face and saving time. But the cost function was violently asymmetrical: a 10% chance of a heroic recovery versus a 90% chance of rolling a heavy rig end-over-end down a 100-foot bowl. The offer was declined.
 4. **Accept the operational cost.** The only non-fatal path was recalling the D8 Caterpillar. It would take two hours, wreck the Cat operator's schedule, burn daylight, and cost personal pride. But inconvenience is cheap; an inverted cab in the sand is catastrophic.
-
----
 
 ### Phase 4: The Micro-Redemption
 
@@ -175,7 +169,6 @@ He had completely failed the conceptual test at the whiteboard, but when the phy
 
 Two hours later, the D8 lumbered back, hooked the tow chain to our front shackles, and hauled the rig cleanly back onto the hardpan.
 
----
 
 ### The Raw Epistemic Takeaways (To Sculpt Later)
 
@@ -183,5 +176,3 @@ Two hours later, the D8 lumbered back, hooked the tow chain to our front shackle
 * **The Asymmetry of Face-Saving:** Almost all catastrophic roll-overs happen because someone tried to avoid the embarrassment of waiting for the tow truck.
 * **The Muppet Filter is Context-Dependent:** Theoretical rigidity doesn't always predict crisis performance. A human (or an agent) can be dogmatic on the abstract rules, but capable of steady execution when constraints are physical and immediate.
 * **The High-Hazard Litmus Test:** A good day in extreme operations isn't a day where nothing went wrong. It's a day where mistakes were made, the feedback loop was listened to, risk wasn't compounded, and everyone came home with the equipment intact.
-
----

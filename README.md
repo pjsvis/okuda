@@ -1,8 +1,4 @@
-# okuda — a Leith §criptorium & Bond instrument
-
-L§AB
-
-LEITH §CRIPTORIUM & BOND
+# okuda — a Leith Scriptorium & Bond instrument
 
 A terminal markdown viewer built on `Bun.markdown`. Named for Michael Okuda — high-contrast, functional, uncluttered.
 

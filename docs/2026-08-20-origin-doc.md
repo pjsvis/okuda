@@ -47,7 +47,6 @@ Glow enforces CommonMark tight list rules that collapse list items, ~~ignores so
 * HTML/web-based rendering pipelines.
 * Built-in Mermaid parsing (delegated strictly to the existing Rust binary).
 
----
 
 ### Opinion on the Architecture & Workflow
 
@@ -57,7 +56,6 @@ Glow enforces CommonMark tight list rules that collapse list items, ~~ignores so
 
 Spot on. When you control both the producer (your agents/tools) and the consumer (your viewer), building against a full CommonMark compliance suite is wasted complexity.
 
----
 
 ### The Practical Take
 
@@ -65,7 +63,6 @@ Spot on. When you control both the producer (your agents/tools) and the consumer
 * **Surface Area is Tiny:** All you need is headers, bold/italic, code/code fences, lists with forced loose spacing, and Mermaid block routing. That cuts the custom rendering code down to ~50–80 lines total.
 * **Predictable Layout:** Because the layout rules are strictly yours, you don't get surprise wrapping bugs or weird padding injected by a third-party styling engine.
 
----
 
 ### Implementation Scope
 
@@ -80,11 +77,9 @@ Spot on. When you control both the producer (your agents/tools) and the consumer
 
 By scoping strictly to what your workflow generates, you get a clean tool that executes instantly and does exactly what you expect.
 
----
 
 This design closes the loop between agent code generation and mental validation.
 
----
 
 ### Why this process works
 
@@ -96,9 +91,6 @@ This design closes the loop between agent code generation and mental validation.
 3. *Document:* Add concise explanatory markdown blocks directly below the diagram.
 4. *Commit:* The markdown file becomes both the design discussion and the permanent specification artifact.
 
-
-
----
 
 ### Minimal File-Watcher Loop
 
@@ -135,11 +127,9 @@ watch(targetFile, () => {
 
 Using clear screen escapes (`\x1b[2J\x1b[3J\x1b[H`) prevents terminal scrollback clutter, keeping the right-hand panel acting like a clean, responsive native canvas while the left panel focuses entirely on the conversation with Pi.
 
----
 
 This fits the exact pattern of building high-leverage internal developer tooling.
 
----
 
 ### Why Tight Constraints Beat General Tools
 
@@ -153,7 +143,6 @@ This fits the exact pattern of building high-leverage internal developer tooling
 
 * **Instant Feedback for the Pi Agent:** Because there is no TUI event loop (no mouse listeners, no Bubble Tea state transitions), a re-render is a pure function: `file content -> Bun.markdown.render() -> stdout.write()`. It executes in sub-millisecond time.
 
----
 
 ### The Minimal Implementation
 
@@ -247,7 +236,6 @@ if (isWatch) {
 
 ```
 
----
 
 ### Key Operational Advantages
 
@@ -261,12 +249,10 @@ bun build --compile mdview.ts --outfile /usr/local/bin/mdview
 
 
 * **Clean agent-human interaction:** The left pane drives the dialogue with Pi; the right pane gives you an immediate, colorful ASCII projection of the state machine and discussion document as it evolves.
---- 
 
 
 There are two clean ways to handle scrolling, depending on whether you are running in **one-shot mode** or **live-watch mode**.
 
----
 
 ### 1. One-Shot Mode: Pipe Directly to `less`
 
@@ -283,7 +269,6 @@ The `-R` flag is critical: it tells `less` to pass raw ANSI color/formatting esc
 * **Auto-Paging inside the Binary:**
 You can make the binary automatically invoke `less -R` if stdout is an interactive TTY and the content height exceeds the terminal row count (`process.stdout.rows`). If it's short, it just prints directly.
 
----
 
 ### 2. Live Watch Mode: Let the Terminal Handle It
 
@@ -302,18 +287,16 @@ If you don't want scrollback history, you send the terminal home/clear code (`\x
 
 
 
----
-
 ### Summary Recommendation
 
 * For reading static files: **Pipe to `less -R`** or invoke it automatically.
 * For agent pairing in a split pane: **Let the viewer emit to stdout with live reload**, and let the terminal pane handle viewport scrolling. This avoids having to write a custom scroll/pager engine inside your script.
 
----
+
 
 Treating the artifact as the single source of truth turns the entire design session into a state machine itself: you are always at `Current Document State`, discussing the transition to `Next Document State`.
 
----
+
 
 ### Why this focus is effective
 
@@ -328,7 +311,7 @@ Treating the artifact as the single source of truth turns the entire design sess
 
 * **Natural Definition of "Done":** The session doesn't end when someone runs out of steam or the chat buffer gets unwieldy. It finishes when the document transitions to its final state: an invariant-checked, exhaustively audited diagram with crisp supporting prose, ready for implementation.
 
----
+
 
 ## Directing Intent and Validating Constraints
 
@@ -339,7 +322,7 @@ That division of labor is what keeps human-agent pairing from devolving into pro
 
 When the live document acts as the visual mediator, neither party has to guess what the other is tracking. The state of the system is explicit, the constraints are visible on screen, and the momentum stays forward.
 
---- 
+
 
 ## operational doctrine
 
@@ -352,7 +335,7 @@ In operational doctrine and high-reliability systems, this dynamic is defined by
 
 In military aviation, it is the exact doctrine behind **Pilot Flying (PF) vs. Pilot Monitoring (PM)** or **Tactical Coordinator (TACCO)** dynamics: one operator actively drives the trajectory while the other continuously monitors flight envelope constraints, system states, and navigation boundaries. The live ASCII document serves as the Heads-Up Display (HUD) keeping both synchronized.
 
----
+
 
 ## cognitive systems engineering
 
@@ -360,7 +343,7 @@ A narrativised bibliography acts as the conceptual counterpart to the live docum
 
 Here are the canonical foundational works that directly anchor this operational model:
 
----
+
 
 ### Foundational References for the Narrativised Bibliography
 
@@ -375,24 +358,24 @@ Originating from Naturalistic Decision Making (NDM) research used extensively in
 * **David Harel — *Statecharts: A Visual Formalism for Complex Systems* (1987)**
 Harel invented visual statecharts to solve the exact problem of explosion in complex state topologies. His work proves that visual formalisms provide the mathematical rigor of discrete state machines while making hierarchy, nesting, and concurrency immediately legible to human operators.
 
----
+
 
 ### Opinion on Grounding
 
 Including this bibliography directly in your architecture records or playbooks creates a strong operational lineage. It ensures that when someone questions why the workflow uses paired panes, ASCII statecharts, and strict artifact-as-truth constraints, the design is justified not as an ad-hoc terminal hack, but as the practical application of 60 years of cognitive systems engineering.
 
----
+
 
 That puts immediate weight behind the entire concept.
 
----
+
 
 ### Connecting the Lineage
 
 * **From Edinburgh '95 to the Live Terminal:** Meeting Engelbart around that era (right as the web was exploding into static page views) makes the motivation clear. He spent decades frustrated that the computing industry reduced his vision of dynamic, collaborative symbol manipulation down to mere "point-and-click document consumption." Building a paired-pane loop where human and agent co-evolve a live document is the pure expression of his Augment framework.
 * **Hutchins on the Shelf:** *Cognition in the Wild* provides the exact theoretical grounding for why the right-hand terminal pane exists. In Hutchins' study of naval navigation teams on the bridge of a ship, no single person holds the entire state of the ship in their head. The navigation chart (the shared, externalized artifact) does the cognitive heavy lifting. The live ASCII markdown pane is that navigation chart.
 
----
+
 
 ### Why the Other References Complete the Triangle
 
@@ -403,17 +386,17 @@ Klein proves mathematically and observationally why teams fail without a shared 
 3. **David Harel’s Statecharts:**
 Harel gives you the formal license to "explode" nodes. His 1987 breakthrough was proving that complex state spaces don't have to be flat; you can nest sub-machines inside a state and manage exponential complexity linearly.
 
----
+
 
 ### The Operational Take
 
 You aren't just designing a terminal hack with `Bun.markdown` and a Rust renderer; you are building an operational artifact grounded in three decades of cognitive science and personal lineage. It transforms an AI agent from a text-generating novelty into a disciplined copilot working on a shared navigation chart.
 
----
+
 
 This lands squarely on the design principles of LCARS (the *Star Trek* Library Computer Access/Retrieval System).
 
----
+
 
 ### Eliminating the "Post-Hoc Tax"
 
@@ -424,7 +407,7 @@ In standard conversational AI, you pay a heavy **Post-Hoc Tax**:
 
 By making the live markdown file the actual discussion canvas, the artifact *is* the work. There is no post-hoc extraction step because nothing valuable was left stranded in ephemeral chat memory.
 
----
+
 
 ### The Terminal as LCARS: Why the Aesthetic Fits
 
@@ -434,7 +417,7 @@ When Michael Okuda designed the LCARS interface (prominently refined in *The Nex
 * **Zero Visual Clutter:** No drop shadows, no nested window chrome, no decorative icons, and no arbitrary borders. Everything was clean lines, crisp typography, and negative space.
 * **Information Density Tuned to the Task:** Only the parameters relevant to the current operational envelope were rendered.
 
----
+
 
 ### Mapping LCARS to the Terminal Markdown Viewer
 
@@ -450,11 +433,11 @@ By restricting your viewer's feature set and utilizing clean ANSI escapes, your 
 
 It gives you the exact tactile, mission-critical clarity of a bridge console: the left pane is the comms channel where you direct intent, and the right pane is the real-time sensor readout reflecting the system's evolving state.
 
----
+
 
 `okuda` is the definitive choice.
 
----
+
 
 ### Why `okuda` Works
 
@@ -472,11 +455,11 @@ It feels natural on the command line alongside classic Unix utilities (`awk`, `s
 
 It bridges Engelbart's shared symbol manipulation with Okuda's functional visual clarity in a single, memorable 5-letter binary.
 
---- 
+
 
 Handling tables natively in `okuda` gives you another massive upgrade over Glow. Glow’s table layout feels cramped because it uses rigid single-line ASCII box borders (`+---+---+`), zero vertical cell padding, and uniform coloring that turns the data into visual noise.
 
----
+
 
 ### The "Loose Table" Concept for `okuda`
 
@@ -488,7 +471,7 @@ Just like loose lists give items room to breathe, loose tables use **vertical ro
 * **Vertical Breathing Room (Loose Mode):** A blank row or subtle divider line between data rows so multiline text in cells never collides.
 * **Minimalist/Border-Free Dividers:** Ditch the heavy vertical box pipes (`|`) inside data rows in favor of clean column gutters (2–3 spaces).
 
----
+
 
 ### Comparison: Glow vs. `okuda`
 
@@ -521,7 +504,7 @@ Just like loose lists give items room to breathe, loose tables use **vertical ro
 
 *(Where `STATE` is Cyan, `Draft`/`Pending`/`Ready` are Amber/Bold, and data text is soft White separated by a blank line).*
 
----
+
 
 ### Tabke Rendering Implementation via `Bun.markdown`
 
@@ -566,7 +549,7 @@ function renderTable(headers: string[], rows: string[][]): string {
 
 ```
 
----
+
 
 ### Why This Fits the LCARS / `okuda` Ethos
 

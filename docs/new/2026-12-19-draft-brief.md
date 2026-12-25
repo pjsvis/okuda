@@ -15,13 +15,16 @@ The objective of this document is to act as a scratchpad for brief items prior t
 - We should stamp the Cahier with the source repo, filename, and publication date
 - Cap the science symbols to what we can do with the available fonts, possibly installed as a dependency if required
 - resize to narrower width still needs work as the flow is occassionally broken by rendered lines being a tad too long, possibly just the ellipses are overflowing/wrapping...
-- we shuld compare pur wrapping and rendering with Glow in -w mode
+- we should compare our wrapping and rendering with Glow in `glow -w 0` mode
 - We need an double-tap actuator for the Cahier
 - We should review our help text to ensure that we are always providing a visible EXIT sign for the user
-- Thew Clone process needs work as we need to spin up a new terminal with the same environment as the current terminal and then spin up Gloam with the currrent document or reference
+- The 99 clone process needs work as we need to spin up a new terminal with the same environment as the current terminal and then spin up Gloam with the currrent document or reference
 - we should remove the Gloam Easter Egg where Gloam is given a rubricated umlaut
-  - note that the rubricated umlaut works pretty much everywhere excpet headings
+  - note that the rubricated umlaut works pretty much everywhere except headings
 - We should add the progress through the document % indicator
+- the @2026-08 onion search feature does not work
+  - do we really need it?
+  - the text search seems to work just fine for dates
 
 ## Documentation Requirements
 
