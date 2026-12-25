@@ -1,5 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import { slugify, stateGlyph, jumpToken, tableRow } from "../scripts/jump-demo";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { DEMO_ROWS, composeMenu, readRegistry, slugify, stateGlyph, jumpToken, tableRow, walk } from "../scripts/jump-demo";
+import { extractJumps } from "../src/tui";
+
+/** The repo root, so a test resolves the same path the compositor does. */
+const ROOT = join(import.meta.dir, "..");
 
 describe("jump-demo — slugify (the slug is a title, never a stem)", () => {
   test("strips the `Brief:` classification prefix", () => {
@@ -26,30 +32,21 @@ describe("jump-demo — slugify (the slug is a title, never a stem)", () => {
   });
 });
 
-describe("jump-demo — stateGlyph (deviations earn their mark; default bare)", () => {
+describe("jump-demo — stateGlyph (a registry status; deviations earn their mark)", () => {
   test("rejected → ✗", () => {
-    expect(stateGlyph("**Status:** Rejected (2026-08-25, same day)")).toBe("\u2717");
+    expect(stateGlyph("rejected")).toBe("\u2717");
   });
   test("parked → ⋮", () => {
-    expect(stateGlyph("**Status:** parked")).toBe("\u22ee");
-  });
-  test("parked — gate not yet fired → ⋮ (word-boundary match)", () => {
-    expect(stateGlyph("**Status:** parked — gate not yet fired")).toBe("\u22ee");
+    expect(stateGlyph("parked")).toBe("\u22ee");
   });
   test("accepted → ✓", () => {
-    expect(stateGlyph("**Status:** accepted (as ADR-020)")).toBe("\u2713");
+    expect(stateGlyph("Accepted")).toBe("\u2713");
   });
-  test("open → no glyph (the default; a column of ☐ is decoration)", () => {
-    expect(stateGlyph("**Status:** Open (dogfood-fired)")).toBe("");
-  });
-  test("pending → no glyph (synonymous with the default)", () => {
-    expect(stateGlyph("**Status:** pending")).toBe("");
-  });
-  test("no Status line → no glyph (unknown is the default)", () => {
-    expect(stateGlyph("# A brief with no status line")).toBe("");
+  test("open, in_progress, ready, done → no glyph (the default; a column of marks is decoration)", () => {
+    for (const s of ["open", "in_progress", "ready", "done", "Proposed"]) expect(stateGlyph(s)).toBe("");
   });
   test("case-insensitive: REJECTED → ✗", () => {
-    expect(stateGlyph("**Status:** REJECTED")).toBe("\u2717");
+    expect(stateGlyph("REJECTED")).toBe("\u2717");
   });
 });
 
@@ -104,5 +101,62 @@ describe("tableRow — the three-column form (td-bdfce0)", () => {
     const row = tableRow("A slug", "", "BRF-A", "15", "briefs/a.md");
     const jumps = extractJumps(`| Document | Callsign | # |\n|---|---|---|\n${row}\n`);
     expect(jumps.get(15)).toBe("briefs/a.md");
+  });
+});
+
+describe("jump-demo — the walk (registry rows, not a directory)", () => {
+  const entries = walk(ROOT);
+
+  test("the walk returns the demo's eight: seven living, then one archived rejection", () => {
+    expect(entries).toHaveLength(DEMO_ROWS + 1);
+    expect(entries.filter((e) => e.tier === "briefs")).toHaveLength(DEMO_ROWS);
+    expect(entries.at(-1)!.tier).toBe(".archive/briefs");
+    expect(entries.at(-1)!.status.toLowerCase()).toContain("rejected");
+  });
+
+  test("every walked file resolves on disk — the check the units never made", () => {
+    // The defect was an entry point naming a path the archive had moved, while
+    // the unit tests stayed green because they never walked. This walks, and
+    // resolves each row the way the reader's jump will.
+    for (const e of entries) expect(existsSync(join(ROOT, e.tier, e.file))).toBe(true);
+  });
+
+  test("the composed document resolves end to end — every row is a live jump", () => {
+    const jumps = extractJumps(composeMenu(entries));
+    expect(jumps.size).toBe(entries.length);
+    for (const path of jumps.values()) expect(existsSync(join(ROOT, path))).toBe(true);
+  });
+
+  test("eight rows pay no zero-key stretch — the token run is 12–19", () => {
+    const tokens = [...extractJumps(composeMenu(entries)).keys()].sort((a, b) => a - b);
+    expect(tokens).toEqual([12, 13, 14, 15, 16, 17, 18, 19]);
+  });
+
+  test("the newest living row leads — the walk orders before it composes", () => {
+    const dates = entries.slice(0, DEMO_ROWS).map((e) => e.date);
+    expect([...dates].sort().reverse()).toEqual(dates);
+  });
+});
+
+describe("jump-demo — readRegistry (a malformed line is skipped, never fatal)", () => {
+  test("JSON rows ride through with their tier; junk is dropped", async () => {
+    const { mkdtempSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const dir = mkdtempSync(join(tmpdir(), "okuda-reg-"));
+    const file = join(dir, "INDEX.jsonl");
+    try {
+      writeFileSync(
+        file,
+        '{"file":"a.md","date":"2026-01-01","status":"open","summary":"A"}\n' +
+          "not json\n\n" +
+          '{"file":"b.md","date":"2026-01-02","status":"rejected","summary":"B","callsign":"BRF-B"}\n',
+      );
+      const rows = readRegistry(file, "briefs");
+      expect(rows.map((r) => r.file)).toEqual(["a.md", "b.md"]);
+      expect(rows.every((r) => r.tier === "briefs")).toBe(true);
+      expect(rows[1]!.callsign).toBe("BRF-B");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

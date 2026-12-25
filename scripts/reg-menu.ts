@@ -21,7 +21,7 @@
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { tableRow, jumpToken } from "./jump-demo";
+import { tableRow, jumpToken, stateGlyph } from "./jump-demo";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -41,15 +41,9 @@ interface Entry {
 }
 
 /** State glyph from the registry status string — the closed lexicon
- *  (style-guide). Only deviations wear theirs; the default carries none
- *  (a column of ☐ is decoration, not signal). Pure. */
-export function statusGlyph(status: string): string {
-  const s = status.toLowerCase();
-  if (/rejected/.test(s)) return "\u2717";  // ✗
-  if (/parked/.test(s))   return "\u22ee";  // ⋮
-  if (/accepted/.test(s)) return "\u2713";  // ✓ (ADR accepted)
-  return "";  // open / in_progress / done / proposed / unknown — bare
-}
+ *  (style-guide). Re-exported from the menu compositor that owns it, so
+ *  this tier's callers keep one import and there is one derivation. */
+export { stateGlyph as statusGlyph };
 
 /** Compose the wired menu table from registry entries: newest first
  *  (date desc, file tiebreak), jump tokens assigned in scan order.
@@ -64,7 +58,7 @@ export function composeMenu(tier: string, entries: Entry[]): string {
   const lines = [`# Menu — ${tier}`, ""];
   lines.push("| Document | Callsign | # |", "|---|---|---|");
   sorted.forEach((e, i) => {
-    lines.push(tableRow(e.summary, statusGlyph(e.status), e.callsign ?? "", jumpToken(i), `${tier}/${e.file}`));
+    lines.push(tableRow(e.summary, stateGlyph(e.status), e.callsign ?? "", jumpToken(i), `${tier}/${e.file}`));
   });
   lines.push("");
   return lines.join("\n");
