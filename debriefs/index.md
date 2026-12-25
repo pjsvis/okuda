@@ -9,6 +9,7 @@ Generated from the registry by `reg-sync --fix`; hand-edits are overwritten.
 
 | Date | Callsign | Status | Document | File |
 |---|---|---|---|---|
+| 2026-12-25 | DBF-LAUNCH-CONTRACT | done | Debrief: The launch contract — the measurement moves, the ground travels, the launch line tells the truth | 2026-12-25-debrief-launch-contract.md |
 | 2026-12-25 | DBF-KEYMAP-SUBTRACTION | done | Debrief: The keymap subtraction — one key, one unit, and the latch that made a motion deaf | 2026-12-25-debrief-keymap-subtraction.md |
 | 2026-11-25 | DBF-SECOND-DIMENSION | done | Debrief: The cahier's maths — the export gets the second dimension | 2026-11-25-debrief-the-second-dimension.md |
 | 2026-11-24 | DBF-INTAKE-QUARANTINE | done | Debrief: the intake quarantine — a document on trial, and the folder that holds the next one | 2026-11-24-debrief-the-intake-quarantine.md |

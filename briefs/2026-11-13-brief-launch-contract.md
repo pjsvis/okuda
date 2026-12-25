@@ -176,6 +176,39 @@ lookup, the merge, and three fail-closed refusals. `just check` 27/27. What is
 **not** yet proved: that the host accepts an id that is not a UUID, and that
 `paletteGenerate` fills the 16 slots from a pair. Both need one relaunch.
 
+**Built 2026-12-25 — phases 0–3 land.** The pin's id proves deterministic across
+runs (`stableUuid` over the rung and the pair; two `just pin --plan` runs emitted
+the same `custom-EB7EF389-…`), which was precondition 2's open question — the
+host accepting it is still the relaunch's to answer.
+
+- **Phase 0**, captured before anything moved: `just surface`, `just contrast`,
+  `just lightcard`, `just headroom --rung 0` and a `--no-color` render, to
+  `tmp/phase0/`. Two deviations, both stated rather than papered over: bare
+  `just headroom` refuses without a pair (the brief's wording assumed it would
+  run bare), so the control was taken at the control rung; and `screencapture`
+  cannot take the screen from an agent session (*"could not create image from
+  display"*), so the histogram control is the operator's to take.
+- **Phase 1**: `src/pair.ts` owns `luminance`, `ratio`, `oklch`/`oklchL`, and
+  `scripts/contrast.ts` re-exports them — the referee is empty (`surface`,
+  `contrast`, `lightcard`, `headroom` byte-identical; the no-color render
+  identical between the built binary and the source). `fgp-card`'s `paintLine`
+  became `pairLine`, so the card and the process paint from one function.
+- **Phase 2**: `--pair` and `OKUDA_PAIR` paint the ground and the body ink per
+  line, re-applying after every reset, with the receipt on the identity line.
+  Three refusals rather than drop-outs: a malformed pair names
+  `#rrggbb/#rrggbb`; `--no-color` (and `NO_COLOR`, `TERM=dumb`) retires the pair
+  *and* the receipt; `--tui --pair` is refused, because the ground belongs to
+  the host inside the control plane. Undeclared output is byte-identical.
+- **Phase 3**: `cloneArgs` resolves one absolute document up front and writes
+  the cwd into every launch line — tmux's window, ghostty's new `cd … &&`, the
+  `cmd` template's `$2`, the editor paths, and the TUI's legacy fallbacks.
+  Nothing carries a pair: two fields, not three.
+
+**Still open, and it is the operator's**: `just pin-install` quits Rex, writes
+and relaunches — the one control that answers whether the host performs the pin
+and whether `paletteGenerate` fills the 16 ANSI slots. Everything this brief can
+prove without that relaunch is proved by `just check` and the four Phase-0 diffs.
+
 **Phase 0 — capture the controls.** `just surface`, `just contrast`,
 `just lightcard`, `just headroom`, and `okuda docs/help.md --no-color` to `tmp/`,
 plus a `screencapture` + histogram of the current ground. Every later phase is
