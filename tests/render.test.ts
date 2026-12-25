@@ -785,6 +785,14 @@ describe("render — near/far + RHS number, the one-line list pattern", () => {
       }
     });
 
+    test("a hidden tier is an address too — the leading dot is part of the path", async () => {
+      // `.archive/briefs/x.md` is cited in the corpus as written; a match that
+      // starts one character in gilds `archive/…`, which resolves nowhere. The
+      // paint and the wiring read one list, so the dot is both gilded and wired.
+      const out = await render("archived to .archive/briefs/x.md in 2026-09");
+      expect(out).toContain(`${GOLD}.archive/briefs/x.md\x1b[0m`);
+    });
+
     test("the closed list holds: a version string and a port are prose", async () => {
       // The sweep's own false positives, kept as the guard. A permissive
       // `[a-z]+` extension match gilds `v1.2:3`; a `path:port` gilds hosts.

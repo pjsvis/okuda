@@ -766,6 +766,14 @@ describe("tui — extractJumps (scan source for %%okuda-rhs:NN%% + path.md)", ()
     // must not mint an address the reader can never see.
     expect(extractJumps("*X* %%okuda-rhs:01%% <!-- data.json:12 -->").size).toBe(0);
   });
+
+  test("a hidden tier keeps its dot — the wiring reads the address as written", () => {
+    // The menu's one archived row is wired to `.archive/briefs/…`. A match that
+    // starts at `archive` would wire a path that does not exist, and the row
+    // would paint as a jump that can never land.
+    const j = extractJumps("*X* %%okuda-rhs:01%% <!-- .archive/briefs/x.md -->");
+    expect(j.get(1)).toBe(".archive/briefs/x.md");
+  });
 });
 
 

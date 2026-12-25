@@ -1006,8 +1006,15 @@ async function interceptMermaid(
  *  (the one-list rule outlives the coordinate it was written for): the paint and
  *  the actuator must agree about which strings are addresses. Read it through
  *  `matchAll`, which clones the regex — the shared `lastIndex` of a `/g` literal
- *  is why this is not to be used with `.test`/`.exec` across modules. */
-export const RE_CITED_PATH = /\b[\w][\w/.-]*\.(?:ts|md|rs|sh|py)\b/g;
+ *  is why this is not to be used with `.test`/`.exec` across modules.
+ *
+ *  **The leading dot is part of the address**: a hidden tier is a real tier, and
+ *  `.archive/briefs/x.md` is cited in the corpus as written. The first class
+ *  carries `.` so the match starts at the dot rather than one character in — the
+ *  old `\b[\w]` start turned every hidden path into a silently wrong one
+ *  (`archive/briefs/x.md`), which gilded a path that does not resolve and wired
+ *  a jump that cannot land. */
+export const RE_CITED_PATH = /[\w.][\w/.-]*\.(?:ts|md|rs|sh|py)\b/g;
 
 /** A fence tag we will forward: one conservative word (ts, c++, c#,
  * objective-c). Anything else is not a language claim. */
