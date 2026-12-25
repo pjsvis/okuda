@@ -325,6 +325,13 @@ dogfood-pending:
 dogfood-hint:
     @expect scripts/dogfood-heading-hint.exp
 
+# Frame chord dogfood
+[group('dogfood')]
+dogfood-frame:
+    @mkdir -p tmp
+    @bun scripts/frame-fixture.ts > tmp/okuda-frame-fixture.md
+    @expect scripts/dogfood-frame.exp
+
 # ── Silcrow look gate ──────────────────────────────
 
 [group('dogfood')]

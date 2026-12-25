@@ -1,0 +1,133 @@
+#!/usr/bin/expect -f
+# scripts/dogfood-frame.exp — the frame chord, dogfooded in the REAL TUI on a
+# real pty (td-3ee1a4), sibling to dogfood-pending.exp.
+#
+# WHY THE GLASS AND NOT THE UNITS. BRF-SEAM-AUDIT's lesson, verbatim: "the
+# units were green, the lexer paired `]]`, `decodeKey` mapped it, `snapFrame`
+# jumped — and the feature was dead, because two keypresses arrive as two
+# reads." The chord is exactly that class, and the operator's report (`]]` went
+# to the next heading and then no further) was only visible from a terminal.
+# tests/frames-journey.test.ts chains the model; this drives the binary.
+#
+# THE FIXTURE IS OWNED, NOT BORROWED. `just dogfood-frame` regenerates it from
+# scripts/frame-fixture.ts: seven frames, the last one longer than a glass so
+# its heading can be raised to row 0. Driving a document the silo edits would
+# make this dogfood fail for reasons that are not the feature's — the sibling
+# probe died on a brief the archive had moved.
+#
+# STRUCTURE. expect's buffer accumulates from the last match, so every check
+# below reads ONE frame: `latest` drains to the last paint (a chord paints
+# twice — the held tap, then the resolution). The heading is read from the
+# first non-blank row, which is the property the scan consumes — a jump that
+# lands with the heading anywhere but the top is not a scan, it is a hunt.
+#
+# TEMPO. Each tap is its own `send` with a gap, because the terminal delivers
+# one keypress per read: sending "]]" as one string would test the paste path,
+# which is the arrangement that never broke.
+#
+# Run: just dogfood-frame   (or: expect scripts/dogfood-frame.exp)
+
+set timeout 5
+log_user 0
+set here [pwd]
+set fixture "$here/tmp/okuda-frame-fixture.md"
+
+if {![file exists $fixture]} {
+  puts "  FAIL  no fixture at $fixture — run `just dogfood-frame`, which generates it"
+  exit 1
+}
+
+set DOWN "]"
+set UP "\["
+set failures 0
+proc check {ok msg} {
+  global failures
+  if {$ok} { puts "  PASS  $msg" } else { puts "  FAIL  $msg"; incr failures }
+}
+
+# Drain to the LAST paint and keep it.
+proc latest {} {
+  global timeout
+  set saved $timeout
+  set timeout 1
+  set keep ""
+  while {1} {
+    expect {
+      -re {\? help} { set keep $expect_out(buffer) }
+      timeout { break }
+    }
+  }
+  set timeout $saved
+  return $keep
+}
+
+# The first non-blank row of the frame, ANSI stripped — the frame number when
+# the landing put a heading at the top, `not-a-heading: …` when it did not.
+proc heading {frame} {
+  regsub -all {\x1b\[[0-9;?]*[A-Za-z]} $frame "" plain
+  foreach l [split $plain "\n"] {
+    set t [string trim $l]
+    if {$t ne ""} {
+      if {[regexp {^# Frame (\d+)} $t -> n]} { return $n }
+      return "not-a-heading: [string range $t 0 30]"
+    }
+  }
+  return "no-rows"
+}
+
+proc hasMark {frame} { expr {[string first "]]  ? help" $frame] >= 0} }
+
+# One chord: two taps, each its own read, then the last paint it caused.
+proc pair {ch} {
+  send -- $ch
+  after 120
+  send -- $ch
+  after 350
+  return [latest]
+}
+
+puts "=== the frame chord, on the glass ===\n"
+spawn -noecho ./okuda $fixture --tui
+
+# 1. the baseline: the glass opens on frame 1 with nothing pending.
+after 400
+set f [latest]
+check [expr {[heading $f] eq "1"}] "the glass opens on frame 1"
+check [expr {![hasMark $f]}] "nothing held -> no mark (the element is conditional)"
+
+# 2. one tap is VISIBLE, and the pair is what fires.
+send -- $DOWN
+after 300
+set f [latest]
+check [expr {[hasMark $f]}] "a held `]` shows its half in the footer, still on frame 1"
+check [expr {[heading $f] eq "1"}] "the held tap alone moves nothing"
+
+send -- $DOWN
+after 350
+set f [latest]
+check [expr {[heading $f] eq "2"}] "the pair fires: frame 1 -> frame 2"
+check [expr {![hasMark $f]}] "the resolved pair clears the mark"
+
+# 3. the walk: five more presses, each a distinct frame, in heading order. This
+#    is the assertion the latch broke — presses 2 onwards painted nothing.
+foreach want {3 4 5 6 7} {
+  set got [heading [pair $DOWN]]
+  check [expr {$got eq "$want"}] "next press lands on frame $want (got: $got)"
+}
+
+# 4. the tail clamps — the last frame is the last, not a wrap.
+set got [heading [pair $DOWN]]
+check [expr {$got eq "7"}] "past the last frame the chord holds frame 7 (got: $got)"
+
+# 5. the retrace: the back chord steps one frame per press, the inverse of the walk.
+foreach want {6 5 4 3 2 1} {
+  set got [heading [pair $UP]]
+  check [expr {$got eq "$want"}] "the retrace lands on frame $want (got: $got)"
+}
+
+send -- "q"
+after 300
+expect eof
+
+puts "\n[expr {$failures == 0 ? {dogfood: OK} : {dogfood: FAILURE(S)}}]\n"
+exit $failures
