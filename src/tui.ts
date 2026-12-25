@@ -579,9 +579,9 @@ export interface RunStep {
  *  because a clock is the one mechanism that can make a DELIBERATE gesture fail
  *  for being slow. The quiet period was deleted, not parked — do not add one
  *  here without reversing that decision. Two accepted costs are answered
- *  elsewhere: a doubled pair is a one-shot slot (repeatable verbs belong in the
- *  vector space, where a mixed pair is never latched), and a pending tap never
- *  expires (so it must be visible — td-51d5f4).
+ *  elsewhere: a DIGIT doubled pair is a one-shot slot (`bufferAfterPair` — a
+ *  bracket pair is a MOTION and does not latch, td-54de68), and a pending tap
+ *  never expires (so it must be visible — td-51d5f4).
  *  Pure — the caller performs the IO the resolved pair implies. */
 export function advanceRunBuffer(prev: RunBuffer, tap: string | null): RunStep {
   if (tap === null) return { buffer: null, pair: null }; // the abort
@@ -594,6 +594,22 @@ export function advanceRunBuffer(prev: RunBuffer, tap: string | null): RunStep {
   const pair = prev.keys + tap;
   if (tap === run) return { buffer: { keys: pair, spent: true }, pair };
   return { buffer: null, pair }; // a mixed pair — the caller reads it
+}
+
+/** The run buffer after a resolved pair: the pair's CLASS decides whether
+ *  the one-shot latch survives (td-54de68).
+ *
+ *  - A digit pair is a one-shot verb (`99` clone, the spray the latch was
+ *    built for), so the buffer stays spent and the run's tail is swallowed.
+ *  - A bracket pair is a MOTION (`]]` next frame, `[[` previous). A motion
+ *    has no repeatable spelling anywhere — `NN` is the jump token — so
+ *    latching it made the chord fire once and go deaf. It clears the
+ *    buffer instead, and the next tap starts a fresh run.
+ *
+ *  The distinction is the CALLER's, not the buffer's: `advanceRunBuffer` is
+ *  deliberately verb-agnostic ("the caller reads the pair"). Pure. */
+export function bufferAfterPair(pair: string, buffer: RunBuffer): RunBuffer {
+  return /^\d\d$/.test(pair) ? buffer : null;
 }
 
 /** The numeric run as a token: the pair-as-number view of
@@ -1336,6 +1352,10 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     if (pendingVisible() !== wasPending) paint();
     let action: KeyAction = null;
     if (step.pair !== null) {
+      // The pair's class decides the latch: a digit pair keeps it (a one-shot
+      // verb must not spray), a bracket motion clears it (a motion repeats —
+      // td-54de68, where the latch left `]]` deaf after one press).
+      runBuffer = bufferAfterPair(step.pair, step.buffer);
       if (/^\d\d$/.test(step.pair)) {
         const token = Number(step.pair);
         const verb = verbFor(token);
