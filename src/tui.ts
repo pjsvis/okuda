@@ -19,6 +19,7 @@ import { detectColorMode, makeStyler, type Styler } from "./ansi";
 import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from "./vectors";
 
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
+import { cahierArgs, resolveCahier } from "./cahier";
 import { headingSourceLine } from "./heading";
 import { headingLines, pageStep, paragraphStarts, snapFrame } from "./frames";
 import { readOnlyActive, splitKeyEvents, verbFor, type Verb } from "./keygrammar";
@@ -1372,6 +1373,38 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     },
     edit: () => { void edit(); },
     clone: () => clone(),
+    // The export verb (`77`): the document on the glass, to one HTML artefact, by
+    // the `cahier` binary. It acts on `currentFile` exactly as 88 and 99 do — a
+    // dereferenced render included — because a verb's object must not depend on
+    // how the reader arrived. The flash NAMES THE FILE: that is the answer to
+    // "which document did I just export", and `u` then `77` is the whole-argument
+    // export, in gestures the reader already has.
+    cahier: () => {
+      if (readOnlyActive()) {
+        flash("read-only: export disabled");
+        return;
+      }
+      const spec = resolveCahier();
+      if ("error" in spec) {
+        flash(`77: ${spec.error}`);
+        return;
+      }
+      // Synchronous on purpose: the receipt must be TRUE. A build we cannot hear
+      // from would be the silent success this silo has already paid for once
+      // (a panel that printed its own filename while the PNG was absent). The
+      // glass blocks for the length of one export and then says what happened.
+      // The cwd is the SILO ROOT, not the reader's: the cahier writes its
+      // artefact to `html/`, and an artefact directory that moves with the
+      // reader would scatter them.
+      const r = Bun.spawnSync([spec.cmd, ...spec.args, ...cahierArgs(currentFile)], {
+        cwd: opts.root ?? process.cwd(),
+        stdin: "ignore",
+        stdout: "ignore",
+        stderr: "ignore",
+      });
+      if (r.exitCode === 0) flash(`cahier: ${basename(currentFile)}`, "state-ok");
+      else flash(`cahier failed (exit ${r.exitCode}) — see the cahier's own report`);
+    },
   };
 
   /** Reduce ONE key event to its effect. The reducer is pure up to the

@@ -39,9 +39,19 @@ mean (ADR-KEYMAP-SUBTRACTION-099). A key's unit is the key's.
 | Token | Verb | Actuation |
 | ----- | ---- | --------- |
 | **03** | freeze | the document stays still; r re-renders on demand |
+| **77** | cahier | this document as one HTML artefact, by the `cahier` binary (see below) |
 | **88** | edit | this document, in the editor — at the line you're reading (code: the row; markdown: the heading you're under) |
 | **99** | clone | this document becomes main of a new instance, via the host |
 | **00** | exit | quit the control plane — the screen releases — the last press |
+
+**`77` is the export**, and it is the third of the shelf: the document on
+the glass, to one HTML artefact, by the `cahier` binary (`just install`
+puts it on PATH; `OKUDA_CAHIER` overrides). It acts on **the document in
+front of you** — a dereferenced render included — and the flash names the
+file. Exporting the whole argument is `u` then `77`: the main document's
+cahier carries its references as panels, so the difference between the
+part and the whole is expressed by what you press, never by a mode.
+`OKUDA_READONLY=1` retires it, because it writes a file.
 
 `88` and `99` are the spawn pair, and they are doubled pairs on
 purpose: `00` exits, `88` edits this document, `99` clones it. The
@@ -65,10 +75,13 @@ prose. An editor without a line grammar opens at the top, as before.
 ### The reserved pockets
 
 The same zones, held unbound. Two pockets by key shape: 04–10, the
-single-key verbs; 11 and 22–77, the doubled pairs — the lowest-effort
+single-key verbs; 11 and 22–66, the doubled pairs — the lowest-effort
 inputs on the number row, reserved precisely because they are easy
 (ADR-032). A doubled pair is never an address; a mixed-digit pair is
-never a verb.
+never a verb. The actuator shelf fills from the right: `77` took the
+first free double when the export landed (2026-12-25), because 7–8–9 sit
+together under one hand and the export belongs beside the editor and the
+clone, not adrift in the pocket.
 
 | Token | State | Note |
 | ----- | ----- | ---- |
@@ -87,7 +100,6 @@ never a verb.
 | **44** | reserved | doubled pair — the actuator pocket, never a jump |
 | **55** | reserved | doubled pair — the actuator pocket, never a jump |
 | **66** | reserved | doubled pair — the actuator pocket, never a jump |
-| **77** | reserved | doubled pair — the actuator pocket, never a jump |
 
 Reserved means the press is acknowledged and does nothing —
 reserved, not missing.

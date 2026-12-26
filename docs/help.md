@@ -39,8 +39,8 @@ Work cycle: **brief → branch → implement → check → review → debrief**
 **Leaving the control plane** — `q`, `Esc`, or double-tap `00`. The hints
 row leads with `00 off`: the exit is the first thing a help surface owes a
 reader, not the last. Single keys are motions (`j/k`, `␣/b`, `g/G`), two
-digits are tokens (`88` edit this document in the editor, `99` clone it
-into a new instance, `12`–`98` jump to a reference). The whole grammar is
+digits are tokens (`77` export this document as one HTML artefact, `88` edit it
+in the editor, `99` clone it into a new instance, `12`–`98` jump to a reference). The whole grammar is
 `docs/keymap.md`.
 
 ## Operator commands

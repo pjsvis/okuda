@@ -43,6 +43,7 @@ and the delta is the same.
 | Token | Expected actuation |
 | ----- | ------------------ |
 | **03** | flash: frozen — the document stays still until `r` |
+| **77** | flash: `cahier: <basename>` — and `html/` gains the artefact |
 | **88** | flash: the editor hint, or the honest not-wired flash |
 | **00** | quit — the screen releases (the last press) |
 | **01** | **nothing at all** — the pocket since 2026-12-25 |
@@ -53,7 +54,7 @@ and the delta is the same.
 
 ## Zone 2 — the reserved pockets
 
-Press 11, 22, 33, 44, 55, 66, 77 — then 01, 02, 04, 05, 06, 07, 08, 09, 10.
+Press 11, 22, 33, 44, 55, 66 — then 01, 02, 04, 05, 06, 07, 08, 09, 10.
 
 Expected: nothing at all. No flash, no scroll, no jump. The press is
 acknowledged and does nothing — reserved, not missing. If any doubled

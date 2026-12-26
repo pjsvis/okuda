@@ -38,10 +38,11 @@ describe("cue — the canon split: doubled speaks, mixed is silent (ADR-032)", (
     expect(cueFor({ kind: "token", token: 0 })).toEqual({ cueClass: "identity", text: "exit" });
     expect(cueFor({ kind: "token", token: 88 })).toEqual({ cueClass: "identity", text: "edit" });
     expect(cueFor({ kind: "token", token: 99 })).toEqual({ cueClass: "identity", text: "clone" });
+    expect(cueFor({ kind: "token", token: 77 })).toEqual({ cueClass: "identity", text: "cahier" });
   });
 
   test("the pocket is silent — reserved, not missing; it speaks as it binds", () => {
-    for (const t of [11, 22, 33, 44, 55, 66, 77]) {
+    for (const t of [11, 22, 33, 44, 55, 66]) {
       expect(cueFor({ kind: "token", token: t })).toBeNull();
     }
   });

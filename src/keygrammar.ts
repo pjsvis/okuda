@@ -13,7 +13,7 @@
  *   01-10  single-digit verbs — what the instance DOES (03 freeze bound;
  *          01, 02 and 04-10 are the reserved pocket and flash nothing)
  *   00,11,22,…,99  the doubled pairs — one actuator class (00 exit,
- *          88 edit and 99 clone bound; the rest the pocket); never jumps
+ *          77 cahier, 88 edit and 99 clone bound; 11-66 the pocket); never jumps
  *   mixed digits 12-98 — what the instance SHOWS (the silcrows)
  *
  * No key carries hidden state (ADR-KEYMAP-SUBTRACTION-099): the modes were
@@ -35,12 +35,14 @@ export type Verb =
   | "freeze"
   | "edit"
   | "clone"
+  | "cahier"
   | "vector";
 
 /** The bindings: token → verb. Data, by intent — renumber freely. */
 export const KEYBINDINGS: Record<number, Verb> = {
   0: "exit", // 00 — double-tap the easiest key
   3: "freeze", // 03 — the document stays still (auto-re-render off)
+  77: "cahier", // 77 — THIS document, as one HTML artefact (the export)
   88: "edit", // 88 — THIS document, in the editor (the pair to 99)
   99: "clone", // 99 — THIS document, made main of a new instance
 };
@@ -57,8 +59,8 @@ export function readOnlyActive(): boolean {
  *  for the address range, `null` for reserved-unassigned tokens (the
  *  press is acknowledged and does nothing — reserved, not missing).
  *  The doubled pairs (ADR-032, canonized 2026-09-12 — one actuator
- *  class, never jumps) all resolve to null unless bound: 00/88/99 via
- *  their bound verbs in the table, 11 and {22,…,77} via the class Set.
+ *  class, never jumps) all resolve to null unless bound: 00/77/88/99
+ *  via their bound verbs in the table, 11 and {22,…,66} via the class Set.
  *  The question is "is this a doubled pair?", never "is it in range" —
  *  a floor change cannot turn an actuator into a vector. The boundaries
  *  are read from the constants, never retyped here. Pure. */

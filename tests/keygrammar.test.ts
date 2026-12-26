@@ -33,9 +33,12 @@ describe("keygrammar — the two-digit language as data", () => {
     expect(verbFor(2)).toBeNull();
   });
 
-  test("88 is the edit verb and 99 the clone verb — the spawn pair, doubled", () => {
+  test("88 is the edit verb, 99 the clone verb, 77 the cahier — the actuator shelf, doubled", () => {
     expect(verbFor(88)).toBe("edit");
     expect(verbFor(99)).toBe("clone");
+    // 77 joined 2026-12-25: the export cluster is contiguous on the number row
+    // (7-8-9, one hand), which is why it was this pocket token and not 11.
+    expect(verbFor(77)).toBe("cahier");
     expect(CLONE_TOKEN).toBe(99);
   });
 
@@ -51,9 +54,9 @@ describe("keygrammar — the two-digit language as data", () => {
   });
 
   test("repeated-digit actuators are reserved (ADR-032 — one class, never vectors)", () => {
-    // The class is bound at 00 (exit), 88 (edit) and 99 (clone); the
-    // rest of the pocket stays silent.
-    for (const t of [11, 22, 33, 44, 55, 66, 77]) expect(verbFor(t)).toBeNull();
+    // The class is bound at 00 (exit), 77 (cahier), 88 (edit) and 99
+    // (clone); the rest of the pocket stays silent.
+    for (const t of [11, 22, 33, 44, 55, 66]) expect(verbFor(t)).toBeNull();
   });
 
   test("the bindings are a table — renumbering is data, not code", () => {

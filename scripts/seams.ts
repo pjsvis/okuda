@@ -90,6 +90,7 @@ const POLICY: Policy[] = [
   { key: "surface-plan.ts env:WEZTERM_PANE", rung: "declare", why: "the same refusal, wezterm's marker" },
   { key: "cli.ts env:OKUDA_SYMBOLS", rung: "declare", why: "the symbol repertoire is chosen by the principal and never inferred from the face (BRF-SYMBOL-PLAIN); an ambient default would make the page machine-dependent" },
   { key: "cli.ts env:OKUDA_PAIR", rung: "declare", why: "the comparison override, set once and never inferred; the flag outranks it, and a malformed value is refused rather than ignored (BRF-LAUNCH-CONTRACT)" },
+  { key: "cahier.ts env:OKUDA_CAHIER", rung: "declare", why: "which export binary to run; declared or found on PATH, and a refusal that names both remedies when neither answers" },
   // ── tty — the glass. It can lie (Bun's columns=0), so it is never trusted
   //    to a single reading.
   { key: "tui.ts tty:columns", rung: "control", why: "read through terminalSize, whose tput fallback is the independent instrument (src/width.ts:287-306)" },
