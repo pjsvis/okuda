@@ -141,6 +141,23 @@ prelude — a `03`, a jump, a `[[`: nothing remaps what j means.
 | ? | toggle the verbose hints row |
 | ESC | cancel a pending token |
 
+**Shift refines.** The bracket keys carry the whole vertical ladder, and the
+modifier says which unit: unshifted the **coarse** one (`]]`/`[[` — frames,
+header to header), shifted the **fine** one (`}`/`{` — paragraphs). `}` *is*
+Shift+`]`, so the sequence a reader actually uses — `]]` then `}` — is one key
+pressed three times in two shapes, with no hand travel at all. That is not a
+mnemonic borrowed from vim; it is the keyboard's own layout paying for the
+distinction.
+
+**The paragraph stride is safe because paragraphs fit the glass.** `}`
+lands on a paragraph *start*, and every paragraph shorter than the viewport is
+wholly on the glass, so a stride can never hide a tail you had not read: the
+leap is at most one glass (`tests/frames.test.ts` pins that). A paragraph
+taller than the glass is a slab — past the **Saramago Barrier**, which the
+authoring playbook already refuses — and the reader's answer is not a new key:
+widen the viewport first (the stride grows with it), then split the paragraph
+(an authoring fix, in the document where it belongs).
+
 The bracket pair keeps the keyboard's own geometry: `]` is the right-hand
 bracket, and right is forward for a left-to-right reader — the direction is
 read off the hand rather than remembered from vim. It was legible all along;

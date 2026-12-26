@@ -101,3 +101,37 @@ describe("frames — the step's two strides (BRF-OKUDAGRAM-STEP)", () => {
     expect(snapFrame(starts, doc.length, 2, -1)).toBe(0);  // { at b's start → a's
   });
 });
+
+describe("frames — the paragraph stride's safety (and where it stops)", () => {
+  // `}` lands on a paragraph START, so on a document whose paragraphs fit the
+  // glass, a stride can never hide a tail the reader has not read: the leap is
+  // at most one glass. That is why the reader needs no paragraph overlap, and
+  // the bound is exactly the Saramago Barrier — a paragraph taller than the glass
+  // is a slab the authoring playbook already refuses.
+  const GLASS = 21; // contentHeight(24) — the chrome takes the rest
+  const doc: string[] = [];
+  for (let p = 0; p < 40; p++) {
+    for (let l = 0; l < 5; l++) doc.push(`  para ${p} line ${l}`);
+    doc.push("");
+  }
+  const starts = paragraphStarts(doc);
+
+  test("a leap never exceeds one glass when the paragraphs fit", () => {
+    for (let line = 0; line < doc.length; line++) {
+      const next = snapFrame(starts, doc.length, line, 1);
+      expect(next - line).toBeLessThanOrEqual(GLASS);
+    }
+  });
+
+  test("and the bound is tight: a slab past the barrier breaks it", () => {
+    // The failure the guarantee names: one paragraph taller than the glass, and
+    // the stride jumps over content that was never on screen. No overlap exists
+    // on this motion, so the defect would be silent — which is why the boundary
+    // is the authoring rule, not a key.
+    const slab = ["  tall paragraph"];
+    for (let l = 0; l < GLASS + 4; l++) slab.push(`  line ${l}`);
+    slab.push("", "  the next paragraph starts here");
+    const s2 = paragraphStarts(slab);
+    expect(snapFrame(s2, slab.length, 0, 1)).toBeGreaterThan(GLASS);
+  });
+});
