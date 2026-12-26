@@ -1277,3 +1277,20 @@ describe("body ink — a role for the ground, empty by default (td-eca2ef)", () 
     expect(withInk).toBe(plain);
   });
 });
+
+describe("render — headings: a row with no text is not a row", () => {
+  test("an over-long first word cannot leave a blank row wearing both blobs", async () => {
+    // `wrapANSI` flushes a line holding only the marker when the heading's first
+    // word overflows it: `["#", "  2026-…", "  space.", "  md"]`. Rendering that
+    // first fragment gave a blank line with the LHS badge AND the RHS chip
+    // enclosing nothing (reported 2026-12-25). Every chipped row must carry text.
+    const out = await render("# 2026-11-22-discussion-terminal-markdown-cognitive-space.md\n\nbody\n", 60);
+    const chipped = lines(out).filter((l) => /\u2588\s*$/.test(stripANSI(l)));
+    expect(chipped.length).toBeGreaterThan(1); // it still wraps, and the rail survives
+    for (const row of chipped) {
+      const text = stripANSI(row).replace(/\u2588\s*$/, "").trim();
+      expect(text).not.toBe(""); // badge, text, chip — never badge, chip
+      expect(text.slice(1).trim()).not.toBe(""); // and not just the `#` marker
+    }
+  });
+});

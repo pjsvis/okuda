@@ -1316,12 +1316,18 @@ function handlers(ctx: Ctx): Record<string, (children: string, meta?: any) => st
       const lines = wrapANSI(markers + " " + clean, { width: wrapW, indent });
       return (
         lines
-          .map((l, i) => {
-            if (l === "") return "";
-            // Line 0 carries the marker glyphs literally in the wrapped
-            // string; continuation lines carry blank indent instead, so the
-            // badge is repainted here at the same column and width (badgeW).
-            const text = i === 0 ? l.slice(markers.length) : " " + l.slice(badgeW);
+          // The text of each row, from the row's own shape: the first fragment
+          // carries the marker glyphs, the rest carry the blank indent
+          // (badgeW cells) that the badge is repainted over.
+          .map((l) => (l.startsWith(markers) ? l.slice(markers.length) : " " + l.slice(badgeW)))
+          // **A row with no text is not a row.** When the heading's first word
+          // overflows, the wrapper flushes a line holding only the marker
+          // (`wrapANSI("# …", {width: 54})` → `["#", "  …"]`), and rendering it
+          // gave a blank line wearing BOTH blobs — the LHS badge and the RHS
+          // chip enclosing nothing (reported 2026-12-25). Dropped rather than
+          // emitted: a heading is a block of text, not a frame for an empty row.
+          .filter((text) => text.trim() !== "")
+          .map((text) => {
             const body = styler.headingBadge(markers) +
               styler.roleBold("heading", text);
             // wrapW + the gap column + the chip = `width`; the gap guarantees

@@ -24,7 +24,13 @@
 /** Strip SGR sequences and the 2-char left margin the TUI adds. */
 const bare = (line: string): string => line.replace(/\x1b\[[0-9;]*m/g, "").replace(/^ {1,2}/, "");
 
-/** Indices of rendered heading lines (`#`–`######` at line start). */
+/** Indices of rendered heading lines (`#`–`######` at line start).
+ *
+ *  **Naive on purpose**: a heading that wraps repaints its badge on every
+ *  continuation row, so this returns N indices for one source heading. The
+ *  READER's frames must use `renderedHeadings` (`src/heading.ts`), which
+ *  collapses a badge run into one logical heading — this one is the glyph test,
+ *  and it is right only for lines whose headings do not wrap. */
 export function headingLines(lines: string[]): number[] {
   const out: number[] = [];
   for (let i = 0; i < lines.length; i++) {

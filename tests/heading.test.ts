@@ -89,3 +89,28 @@ describe("heading — the ordinal map", () => {
     expect(headingSourceLine("just prose", ["  just prose"], 0, 1)).toBeNull();
   });
 });
+
+describe("heading — a wrapped heading is ONE heading to the reader", () => {
+  // The frame chord used the glyph test here until 2026-12-25 and stepped through
+  // the *lines* of a wrapped H1 (reported against a 61-cell filename-as-H1). The
+  // wrap-aware derivation already existed — the editor hint used it — so this test
+  // pins the difference the chord depends on, not just the result.
+  test("a wrapped H1 collapses to one index, while the glyph test counts its rows", async () => {
+    const { renderDocument } = await import("../src/render");
+    const { headingLines } = await import("../src/frames");
+    const src = "# 2026-11-22-discussion-terminal-markdown-cognitive-space.md\n\nbody\n";
+    const lines = (await renderDocument(src, { width: 60, color: "none" })).split("\n");
+    const naive = headingLines(lines);
+    const aware = renderedHeadings(lines);
+    expect(naive.length).toBeGreaterThan(1); // the badge run
+    expect(aware).toEqual([0]); // one heading, at its first row
+    // And the rows are contiguous, which is what the run-collapse keys on.
+    expect(naive).toEqual([0, 1, 2]);
+  });
+
+  test("two real headings stay two — the run is broken by the blank line between them", async () => {
+    const { renderDocument } = await import("../src/render");
+    const lines = (await renderDocument("# A\n\nbody\n\n## B\n\nmore\n", { width: 80, color: "none" })).split("\n");
+    expect(renderedHeadings(lines)).toHaveLength(2);
+  });
+});

@@ -21,7 +21,8 @@ import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from 
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
 import { cahierArgs, resolveCahier } from "./cahier";
 import { headingSourceLine } from "./heading";
-import { headingLines, pageStep, paragraphStarts, snapFrame } from "./frames";
+import { pageStep, paragraphStarts, snapFrame } from "./frames";
+import { renderedHeadings } from "./heading";
 import { readOnlyActive, splitKeyEvents, verbFor, type Verb } from "./keygrammar";
 import { loadPalette, type Palette } from "./palette";
 import { isWholeFileFence, MIN_RENDER_WIDTH, RE_CITED_PATH, renderDocument, wrapWholeFile, regionsForFile } from "./render";
@@ -1509,11 +1510,18 @@ export async function runTui(opts: TuiOptions): Promise<void> {
         break;
       // The frame jumps (]]/[[): the declared header-to-header skip —
       // may gap, honest because named. The step is not this.
+      // `renderedHeadings`, not `headingLines`: a heading wraps at width−2 and
+      // the badge is repainted on every continuation row, so the glyph test sees
+      // N headings for one source heading — the chord stepped through the lines
+      // of a wrapped H1 instead of through frames (reported 2026-12-25 against a
+      // 61-cell filename-as-H1). The wrap-aware derivation already existed and
+      // was already used by the editor hint; the chord was the last consumer
+      // parsing its own picture. The render is not a parse.
       case "frame-down":
-        scroll = snapFrame(headingLines(lines), lines.length, scroll, 1);
+        scroll = snapFrame(renderedHeadings(lines), lines.length, scroll, 1);
         break;
       case "frame-up":
-        scroll = snapFrame(headingLines(lines), lines.length, scroll, -1);
+        scroll = snapFrame(renderedHeadings(lines), lines.length, scroll, -1);
         break;
       case "half-down": scroll += half; break;
       case "half-up": scroll -= half; break;
