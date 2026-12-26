@@ -609,6 +609,47 @@ something was deleted.
   a declared frame could use it — recorded here first because this silo paid for it
   in two sessions of one-cell defects.
 
+* **Missingness**: absence of content the glass is obliged to *declare*, and the
+  rule that decides it — **at every cut, name which resource ran out.** If the
+  *space* ran out, content is missing and it is marked; if the *content* ran out,
+  the space remains and it is left blank. The two axes are orthogonal because
+  **each axis's failure is the other's normal**: vertically the glass has space
+  and the document is scarce, so a vertical cut is content *ending* — blank below,
+  which is the end, not a loss; horizontally the glass has an edge and the line
+  has none to spare, so a horizontal cut is *space* ending — a mark (`…`), which
+  says "make it wider". The alphabet is therefore two words: **blank = no more
+  document; mark = no more room.** Which makes missingness a property of the
+  glass, never of the document: *there is always more document* until there is
+  none, and more document is not missing — it is the reader's progress.
+  **Test:** the rule above is the test, and it has a worked counter-example that
+  proves the *glyph follows the cause, not the axis*: the withheld pane (below
+  `MIN_RENDER_WIDTH`) fills every row with `⋮` — marks that are **vertical in
+  position and horizontal in cause**, borrowed from the elision family because the
+  claim is the same one. Two falsifiers: a vertical mark used to say "more below"
+  (that is the dread, not the truth — `regularise` and the scan are the vertical
+  affordances, not markers), and a horizontal cut left unmarked (a lie about the
+  width, which is the one thing the glass may not do).
+  **Boundary:** the end *does* get a mark — the terminator rail — and it says the
+  inverse of a prompt: "no more document", not "there is more". And this is why
+  the frame can be a filter and stay honest at once: the filter is vertical (what
+  you are looking at *now*), honesty is horizontal (never misstate what is there).
+  A design that tries to reconcile them — the modes did — pays twice and buys
+  nothing (see **Regularise** for what replaced it).
+  **Prior art:** the cartographer's **edge annotation** — a map marks what is
+  unmapped and never what merely continues — and the pager's silence about "more
+  below", which is the same decision made by omission rather than by rule. The
+  typographic ellipsis for a cut line is the horizontal half, already old practice.
+  What this term adds is the *test that separates the axes*, and the reason the
+  separation holds: the two cuts exhaust different resources.
+  **Coined 2026-12-25** from the principal's observation after the modes were
+  subtracted and the frame was made to hold: *"the vertical missingness does not
+  need elision markers… vertical elision is the reader's progress through the
+  document. The horizontal issue is dealt with by elision which indicates make it
+  wider. They are literally orthogonal concerns."*
+  *Register:* by the inclusion test this term reads **general** — any surface that
+  cuts content on two axes could use it — recorded here first because this silo
+  squared the circle with it.
+
 ---
 
 ## Register open — the gathering
