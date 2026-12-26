@@ -47,6 +47,9 @@ GATES=(
   "retired|bun scripts/retired-terms-lint.ts --gate"
   "census|bun scripts/citation-census.ts --strict"
   "lexicon|bun scripts/lexicon-lint.ts"
+  # No NEW horizontal rules in prose (docs/style-guide.md) — a ratchet against
+  # the merge base, so old ones are grandfathered and removing them is free.
+  "hr|bun scripts/hr-lint.ts --gate"
   "prose|bun scripts/prose-check.ts --strict-leaks"
   "elision|bun scripts/elision-monotone.ts --gate --strict"
   "seams|bun scripts/seams.ts --gate"

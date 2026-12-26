@@ -172,6 +172,31 @@ continues, a set of items that will grow, a group whose boundary is the point
 and whose closure is not.
 
 
+## No horizontal rules
+
+A rule is the one element on the page that claims nothing. A heading claims a
+section, a list claims peers, a table claims columns, a fence claims code; a
+thematic break claims only that the author paused. And it is the one unreadable
+element dressed as the readable ones: a bare rule, a table's column rule and the
+document's terminator rail are the same glyph family, told apart by width and
+neighbours.
+
+The source is worse than the render. `---` is a frontmatter fence, a **setext h2
+underline** and a thematic break — one token, three parses, and the renderer has
+to neutralise the second with a pre-pass precisely because it cannot be told from
+the third.
+
+So: **if the boundary is real it has a name — use a heading.** If it has no name
+it is punctuation for the eye, not structure, and it is not admitted. Two
+exceptions, both structural rather than decorative: a **template or register**
+where a rule is a delimiter (`decisions/TEMPLATE.md`, `index.md`, this silo's
+page files), and a rule **inside a fenced block**, which is content.
+
+Enforced as a ratchet, not a purge (`just gate hr`): the corpus carries the old
+ones, the gate fails only when a touched document *gains* one, and removing them
+is always allowed. History stays as history; the ratchet only tightens.
+
+
 ## Wrap is for prose
 
 Wrapping is a claim that the break is insignificant. In prose the claim is
