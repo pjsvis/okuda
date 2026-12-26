@@ -564,6 +564,51 @@ something was deleted.
   with discontinuous commands could use it — recorded here first because this
   silo paid for it with a bug report.
 
+* **Stillness**: the reader's prediction and the render agreeing. The structure
+  implies a shape — four edges, a content area that fits inside them — and the
+  render delivers exactly that shape, every frame, so the frame is *at rest* while
+  the text moves through it. Not calm as a mood but a contract repeatedly paid
+  out: **every broken prediction looks like a defect, not like a style** —
+  content stuttering down a row, a footer crossing an edge, a margin that appears
+  or vanishes with the scroll position. The frame makes three promises and each
+  has a mechanism: **edges** (margins and the elision ladder — the document ends
+  inside the glass), **continuity** (the step's one-line overlap, the seam line
+  shown twice — a page move is one glass and you can see it), and **canonicality**
+  (`[[`, the **Regularise** above — one press puts a heading back at the top).
+  Remove one and the other two stop being reassuring: the page leaks, or the move
+  must be verified, or the reader carries a memory.
+  **Test:** two observations, either of which falsifies it. (1) **The edges are an
+  instrument**: a reader must be able to see a violation without measuring —
+  content past the margin is visibly past it. The one edge that failed this is the
+  right margin, which is *implicit* (content width is `width − 4`), so a row one
+  cell too wide is not visibly past a border, it is a *wrap* — and it cost a row
+  before it could be seen (`just glass`'s width gate is the explicit check the
+  surface could not give). (2) **The inside predicts too**: a stable viewport
+  whose sections land anywhere is stillness lying about the content. Referee:
+  `tests/frames-journey.test.ts` (row 0 is a heading after the chord).
+  **Boundary:** stillness has a **declared range** and breaks *loudly* at its
+  floor — below `MIN_RENDER_WIDTH` the pane says `⋮ 20 cols · 12 here` rather than
+  mangling the page. A property that announces its own failure is trustworthy; one
+  that degrades silently is a mannerism. And stillness is not stasis: it is an
+  equilibrium that costs work — one row of margin, one cell of footer, two
+  sessions — and it is maintained, not possessed.
+  **Prior art:** the typesetter's **type area** — the page as a declared rectangle
+  whose margins are part of the design, not leftover paper (Tschichold's canon,
+  Bringhurst's page proportions) — and the pager's fixed aperture over a moving
+  text. The *audit surface* (general lexicon) is the same claim about documents
+  rather than geometry: a visible structure makes violations legible before they
+  are measured. What this term adds is the reader's side of it: the frame's
+  predictability is a promise the reader is entitled to, and its failure is
+  indistinguishable from a defect.
+  **Coined 2026-12-25** in the principal's words, reading a document on a frame
+  that had just been made to hold: *"the margins top and bottom and left and right,
+  along with the content always fitting in there, is incredibly reassuring. The
+  structure implies predictability and the render delivers what one predicted —
+  that is the very definition of stillness."*
+  *Register:* by the inclusion test this term reads **general** — any surface with
+  a declared frame could use it — recorded here first because this silo paid for it
+  in two sessions of one-cell defects.
+
 ---
 
 ## Register open — the gathering
