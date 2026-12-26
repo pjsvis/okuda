@@ -6,7 +6,7 @@
 
 **Related:** `Edinburgh Protocol`, `Cahier Architecture`, `marcus/td` Shared SQLite, `Omarchy` Tiling Control Surface
 
----
+
 
 ## 1. Premise & Pure-Text Constraint Envelope
 
@@ -19,7 +19,7 @@ When the shared interface between human and AI is constrained strictly to a **te
 
 By refusing raster graphics, Sixel/Kitty terminal escape protocols, and SVG conversions, we enforce an **Operational Heuristic invariant**: every byte rendered in the terminal or exported to the HTML **Cahier** remains 100% pure text—readable via `cat`, diffable in Git, parseable by LLMs with zero OCR/vision overhead, and immune to rendering drift.
 
----
+
 
 ## 2. Core Architectural Thesis: Terminal `/proc` + One-Way Cahier Projection
 
@@ -55,7 +55,7 @@ In Plan 9 and Linux, `/proc` exposes live system state as readable plain-text fi
 * **Bounded Depth (1-Level Dereferencing):** Following a link opens the referenced artifact in an adjacent pane without replacing the primary document. Secondary links inside that panel remain inert, preventing unbounded context drift.
 * **Strict One-Way Cahier Boundary:** When sharing state with stakeholders or reviewers who lack access to the terminal viewer, the compiler packages the primary document and its 1-level-deep references into a **single text-only HTML file**. The Cahier preserves the exact spatial and cognitive boundary of the terminal view as a read-only artifact—never a backchannel for mutating repo state.
 
----
+
 
 ## 3. Pushing the Four Pure-Text Primitives to Their Limits
 
@@ -68,7 +68,7 @@ Because neither the terminal viewer nor the HTML Cahier relies on bitmaps or gra
 | **Pure-Text Diagrams** | Topological & State Alignment | Agents write declarative `mermaid` blocks; our Rust renderer compiles them deterministically into Unicode box-drawing (`╭─╮`, `──►`) for both terminal panes and Cahier HTML `<pre>` blocks. |
 | **Sub-Cell Plots & Formulas** | Quantitative Telemetry & Bounds | Zero-dependency Unicode Braille (`⡀⡄⡆⡇`) sparklines/histograms for `tmp/` probe metrics alongside formal invariants (e.g., $\text{Latency}_{p99} \le 50\text{ms}$, $\sum \text{Active Worktrees} \le 4$). |
 
----
+
 
 ## 4. Synthetic Views: Turning the Viewer Into a Live Cockpit
 
@@ -91,7 +91,7 @@ Aggregates the `Interface Tension` headers across recent ISO-dated debriefs:
 
 Allows a brief or debrief to link directly to a formatted `tmp/` probe output, rendering raw command traces, exit codes, and Unicode Braille latency distributions in the secondary panel.
 
----
+
 
 ## 5. Adjacent Systems in the Wild (Comparative Matrix)
 
@@ -104,7 +104,7 @@ While no off-the-shelf tool combines all of our constraints, four lineages valid
 | **Emacs `org-mode` + `org-babel`** | Unifies plain-text task states, inline code execution, tables, and literate documentation in one buffer. | High configuration overhead, keybinding lock-in, and unbounded nesting complexity. |
 | **Moldable Development (Glamorous Toolkit)** | Builds lightweight, domain-specific views over live system state so humans inspect invariants directly. | Heavy graphical Smalltalk environment; breaks pure-text Git portability and terminal-native workflows. |
 
----
+
 
 ## 6. Justify Engine Check: Risks & Guardrails
 
@@ -114,7 +114,7 @@ Any extension to the terminal Markdown viewer or Cahier compiler must pass three
 2. **Does it preserve the Cahier's one-way boundary?** The HTML Cahier is strictly an outbound, read-only snapshot stamped with the source Git SHA. External readers never mutate repo state through the Cahier; all state transitions occur inside the repository and shared `td` SQLite store.
 3. **Does it enforce bounded cognitive load?** Dereferencing stays strictly **one level deep** in both the terminal split pane and the Cahier HTML panels. Secondary links inside a dereferenced panel remain inert text until promoted to the primary view.
 
----
+
 
 ## 7. Open Questions for Next Session
 
@@ -122,7 +122,7 @@ Any extension to the terminal Markdown viewer or Cahier compiler must pass three
 * **Braille Telemetry Standard:** Should we standardize a small Rust helper alongside our Mermaid-to-Markdown renderer to turn numeric `tmp/` probe arrays into fixed-width Unicode Braille sparklines?
 * **In-Place Gate Toggling:** Should `[ ]` decision checkboxes be toggleable directly inside the terminal viewer (mutating the underlying ISO-dated file on disk), or edited exclusively via `$EDITOR`?
 
----
+
 
 ## 8. Narrativised Bibliography & Intellectual Lineage
 
