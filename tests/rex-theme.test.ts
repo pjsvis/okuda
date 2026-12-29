@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { PAIRS, ratio } from "../scripts/contrast.ts";
+import { resolveFrame } from "../src/frame";
 import {
   srgbToP3,
   colour,
@@ -9,6 +10,8 @@ import {
   mergeThemes,
   installScript,
   isRexRunning,
+  okudaPinPalette,
+  deliveryLine,
   REX_RUNNING_CMD,
 } from "../scripts/rex-theme.ts";
 
@@ -176,5 +179,79 @@ describe("rex-theme — the host check reads the exit status, not the PID", () =
     expect(r.stdout.toString()).toBe(""); // a PID in stdout is what fooled the check
     // and the boolean agrees with the exit status
     expect(isRexRunning()).toBe(r.exitCode === 0);
+  });
+});
+
+describe("rex-theme — --palette okuda authors the sixteen slots", () => {
+  const authored = okudaPinPalette();
+  const frame = resolveFrame();
+
+  test("the palette is accepted, and it holds the frame's sixteen hexes", () => {
+    expect("error" in authored).toBe(false);
+    if ("error" in authored) return;
+    const ansi = authored.palette.ansi as { srgbFallback: { red: number; green: number; blue: number } }[];
+    expect(ansi.length).toBe(16);
+    const hexOf = (c: { red: number; green: number; blue: number }): string =>
+      "#" + [c.red, c.green, c.blue].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+    expect(ansi.map((c) => hexOf(c.srgbFallback))).toEqual(frame.map((r) => r.hex));
+  });
+
+  test("the host is told not to synthesise: paletteGenerate is false", () => {
+    if ("error" in authored) throw new Error(authored.error);
+    expect(authored.palette.paletteGenerate).toBe(false);
+    expect(authored.palette.paletteHarmonious).toBe(false);
+  });
+
+  test("every colour goes in with both spaces — the P3 reading and its fallback", () => {
+    if ("error" in authored) throw new Error(authored.error);
+    const colours = [
+      ...(authored.palette.ansi as unknown[]),
+      authored.palette.cursor,
+      authored.palette.cursorText,
+      authored.palette.selectionBackground,
+      authored.palette.selectionForeground,
+    ] as { colorSpace: string; srgbFallback: { colorSpace: string } }[];
+    expect(colours.length).toBe(20);
+    for (const c of colours) {
+      expect(c.colorSpace).toBe("display-p3");
+      expect(c.srgbFallback.colorSpace).toBe("srgb");
+    }
+  });
+
+  test("it refuses a rung that is not the frame's — one name over two grounds", () => {
+    const wrong = okudaPinPalette(4);
+    expect("error" in wrong).toBe(true);
+    if ("error" in wrong) {
+      expect(wrong.error).toContain("rung 8");
+      expect(wrong.error).toContain("rung 4");
+    }
+  });
+
+  test("the entry keeps the thin pin's id, so a re-run replaces rather than appends", () => {
+    if ("error" in authored) throw new Error(authored.error);
+    const full = buildEntry({ pair: PAIRS[8]!, rung: 8, appearance: "dark", palette: authored.palette });
+    const thin = buildEntry({ pair: PAIRS[8]!, rung: 8, appearance: "dark" });
+    expect(full.id).toBe(thin.id);
+    // the same id, and a different theme inside it
+    expect(Object.keys(full.palette).sort()).toEqual(
+      ["ansi", "background", "cursor", "cursorText", "foreground", "paletteBase", "paletteGenerate", "paletteHarmonious", "paletteOverrides", "selectionBackground", "selectionForeground"],
+    );
+    expect(Object.keys(thin.palette)).not.toContain("ansi");
+  });
+});
+
+describe("rex-theme — delivery is a reading, not a claim", () => {
+  test("a slot naming this entry is held; anything else is named", () => {
+    expect(deliveryLine("dark", "custom-ABC", "custom-ABC")).toContain("HELD");
+    const other = deliveryLine("dark", "merino-dark", "custom-ABC");
+    expect(other).toContain("NOT HELD");
+    expect(other).toContain("merino-dark");
+    expect(other.startsWith("delivery: NOT HELD")).toBe(true);
+  });
+
+  test("an unreadable domain says so rather than reading as delivered", () => {
+    const silent = deliveryLine("light", null, "custom-ABC");
+    expect(silent).toContain("nothing readable");
+    expect(silent).toContain("NOT HELD");
   });
 });

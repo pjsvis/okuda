@@ -191,6 +191,25 @@ ladder agreement, the drops, the identity hexes and the lift claim, with two
 controls that prove each gate can fail. Phases 3–5 (the libghostty emitters, the
 Rex blob, the machines crossing) are **not started**.
 
+**Built 2026-12-29 — phases 3–5 land, and delivery is still the host's to give.**
+`just palette --emit ghostty | herdr | omarchy` prints three artifacts from one
+projection and **writes no file**; each declares its losses on stderr, where the
+operator reads them at the moment of the paste. The Ghostty and Herdr artifacts
+are read back by the silo's own instrument — `just themes <dir>` reports both at
+`#221f1c/#d6cfc4`, 10.6:1, readable and navigable — and their sixteen hexes are
+compared to each other in a test rather than asserted in prose. Herdr's two lost
+keys (`cursorText`, `selectionInk`) are named; Omarchy's five missing ladder keys
+are named as missing rather than invented, which is what makes its artifact a
+derivation instead of a copy. `just pin --palette okuda` authors the sixteen
+slots with P3 plus sRGB fallbacks and `paletteGenerate: false`, keeps the thin
+pin's id so a re-run replaces rather than appends, and refuses a rung that is not
+the frame's. Delivery is now printed, not promised: `deliveryLine` reads the
+slot live and reports NOT HELD, because `Workspace.darkThemeID` still names
+`merino-dark`. The crossing to
+machines is **instrumented, not performed**: `--emit omarchy` produces what
+machines needs to derive its theme, and the commit into that silo is the
+operator's.
+
 **Phase 1 — the canonical file.** Add `frame` and `hue` entries to
 `src/palettes/okuda.json`; ink roles that name a hue become `"@name"`; the
 resolver in `src/palette.ts` expands them at import. Referee: every rendered hex
@@ -278,6 +297,7 @@ seam rule, `AGENTS.md`); the machines-side change is the operator's to make.
 | slot 5 (magenta) | lifted to reach 4.5:1 | `state-parked` at 4.16:1, above the house floor of 3 |
 | the brights | six, including `brights.yellow` | five; slot 11 is `state-todo`, slot 15 is the ink |
 | `FLOOR` | read from `scripts/contrast.ts` | moved to `src/pair.ts`, re-exported; referee identical |
+| targets | two (Ghostty, Rex) | three (Ghostty, Herdr, Omarchy) + Rex in `rex-theme.ts` — Herdr vendors libghostty but reads a JSON wrapper, and Omarchy's keys carry the two roles ANSI cannot |
 
 ## Related
 

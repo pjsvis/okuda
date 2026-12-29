@@ -21,6 +21,16 @@
 //  [--appearance dark|light] [--install]`. Without `--install` it prints the
 //  entry and the sequence; it writes nothing.
 //
+//  **`--palette okuda` authors the sixteen slots instead of asking the host to.**
+//  It reads the canonical frame (`src/frame.ts`, `BRF-PALETTE-SOURCE`) and writes
+//  all sixteen ANSI positions, the selection pair and the cursor's own text, with
+//  `paletteGenerate: false` — so the theme is a declaration rather than a hope
+//  that the host synthesises sixteen colours from two. It keeps the entry's id,
+//  so re-running **replaces** the three-colour pin rather than appending a second
+//  theme beside it. It refuses a rung that is not the frame's: the frame *is* one
+//  ground, and a pair from another rung over these slots is two grounds wearing
+//  one name.
+//
 //  Install is a declared sequence, not a call: Rex holds the domain while it
 //  runs, so `cfprefsd` will overwrite a blind write. `--install` therefore
 //  refuses while Rex is running, and says so.
@@ -30,6 +40,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PAIRS, ratio, oklchL, type Pair } from "./contrast.ts";
+import { GLASS, resolveFrame, frameProblems } from "../src/frame";
 
 export type Space = "srgb" | "display-p3";
 
@@ -187,6 +198,70 @@ export const buildEntry = (
 export const rungLine = (pair: Pair): string =>
   `rung ${pair.n} · ${pair.bg}/${pair.fg} · ${ratio(pair.bg, pair.fg).toFixed(1)}:1 · L ${oklchL(pair.fg).toFixed(2)} · ${pair.name}`;
 
+/** The canonical frame as a host palette: sixteen authored slots, the selection
+ *  pair, and the cursor's own text. `paletteGenerate` is **false** — the slots
+ *  are declared, so the host has nothing left to synthesise.
+ *
+ *  Pure: the frame and the rung in, the palette object or a refusal out. The two
+ *  refusals are the two ways a caller can ask for more than the frame says: a
+ *  rung that is not the frame's (one name over two grounds), or a frame the gate
+ *  does not accept (a defect carried into a host that cannot report it back). */
+export const okudaPinPalette = (
+  rung: number = GLASS.rung,
+): { palette: Record<string, unknown> } | { error: string } => {
+  if (rung !== GLASS.rung) {
+    return {
+      error: `--palette okuda pins the canonical frame, which is rung ${GLASS.rung}; rung ${rung} is a different ground under the same slots`,
+    };
+  }
+  const rows = resolveFrame();
+  const problems = frameProblems(rows);
+  if (problems.length) return { error: `the canonical frame does not hold: ${problems[0]}` };
+  const painted = rows.map((r) => colour(r.hex));
+  const cursor = colour(GLASS.cursor);
+  const cursorText = colour(GLASS.cursorText);
+  const selection = colour(GLASS.selection);
+  const selectionInk = colour(GLASS.selectionInk);
+  if (painted.some((c) => c === null) || !cursor || !cursorText || !selection || !selectionInk) {
+    return { error: "the frame or the glass holds a hex this file's parser refuses" };
+  }
+  return {
+    palette: {
+      ansi: painted as Colour[],
+      cursor,
+      cursorText,
+      selectionBackground: selection,
+      selectionForeground: selectionInk,
+      paletteGenerate: false,
+      paletteHarmonious: false,
+      paletteBase: {},
+      paletteOverrides: {},
+    },
+  };
+};
+
+/** The theme id the host's slot currently names, or null when the domain will
+ *  not answer. Read, never written: the domain belongs to the host while it
+ *  runs (`cfprefsd` overwrites a blind write), and this reading is what makes
+ *  "delivered" a fact rather than a hope. */
+export const readSlot = (slot: "dark" | "light"): string | null => {
+  const r = Bun.spawnSync(["defaults", "read", "com.superlogical.rex", `Workspace.${slot}ThemeID`]);
+  if (r.exitCode !== 0) return null;
+  const v = r.stdout.toString().trim();
+  return v === "" ? null : v;
+};
+
+/** **The delivery line** — the sentence the artifact cannot say about itself.
+ *  An entry in `Workspace.customThemes` and a *selected* entry are two different
+ *  facts, and only the second one is on the glass: the three-colour pin sat in
+ *  the array for months while the slot named `merino-dark`
+ *  (`ADR-HERDR-REFERENCE-093`). Pure: the slot's value and this entry's id in,
+ *  the reading out. */
+export const deliveryLine = (slot: "dark" | "light", slotValue: string | null, id: string): string =>
+  slotValue === id
+    ? `delivery: HELD — Workspace.${slot}ThemeID names this entry, so the slots are on the glass`
+    : `delivery: NOT HELD — the artifact is in Workspace.customThemes and unselected; Workspace.${slot}ThemeID names ${slotValue === null ? "nothing readable" : `\`${slotValue}\``} (ADR-HERDR-REFERENCE-093)`;
+
 /** Whether the host is up. Through the **exit status**, not the output: `pgrep`
  *  prints a PID, so testing its stdout for the word "Rex" reads every running
  *  host as absent — which is exactly how the first `pin-install` refused with
@@ -310,6 +385,7 @@ const main = (argv: string[]): number => {
     ? args[args.indexOf("--appearance") + 1]
     : "dark") as "dark" | "light";
   const install = args.includes("--install");
+  const paletteArg = args.includes("--palette") ? args[args.indexOf("--palette") + 1] : null;
   const arg = (flag: string): string | undefined =>
     args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined;
 
@@ -339,7 +415,20 @@ const main = (argv: string[]): number => {
   }
 
   const palette: Record<string, unknown> = {};
-  if (variant === "snapshot") {
+  if (paletteArg !== null) {
+    if (paletteArg !== "okuda") {
+      console.error(
+        `pin: --palette takes \`okuda\` — got ${JSON.stringify(paletteArg)}; the canonical frame is the only authored palette here`,
+      );
+      return 2;
+    }
+    const authored = okudaPinPalette(pair.n);
+    if ("error" in authored) {
+      console.error(`pin: ${authored.error}`);
+      return 2;
+    }
+    Object.assign(palette, authored.palette);
+  } else if (variant === "snapshot") {
     if (!ansiFrom) {
       console.error(
         "pin: --variant snapshot needs --ansi-from <theme id> — a stock theme's palette lives in the app, not the plist, so there is nothing to copy from by default",
@@ -351,13 +440,16 @@ const main = (argv: string[]): number => {
     );
     return 2;
   }
-  // The host derives the 256 palette from the pair. Unverified until a relaunch.
-  Object.assign(palette, {
-    paletteGenerate: true,
-    paletteHarmonious: true,
-    paletteBase: {},
-    paletteOverrides: {},
-  });
+  // The host derives the 256 palette from the pair. Unverified until a relaunch,
+  // which is why `--palette okuda` exists: it sends the sixteen slots instead.
+  if (paletteArg === null) {
+    Object.assign(palette, {
+      paletteGenerate: true,
+      paletteHarmonious: true,
+      paletteBase: {},
+      paletteOverrides: {},
+    });
+  }
 
   const entry = buildEntry({ pair, rung: pair.n, appearance, palette });
   const current = readThemes();
@@ -369,6 +461,9 @@ const main = (argv: string[]): number => {
   console.log(rungLine(pair));
   console.log(JSON.stringify(entry));
   for (const line of planLines(entry, array, appearance)) console.log(line);
+  // The claim the artifact cannot make for itself: naming a theme is not
+  // selecting it, and only the second is on the glass.
+  console.log(deliveryLine(appearance, readSlot(appearance), entry.id));
   if (!install) return 0;
 
   const running = isRexRunning();
