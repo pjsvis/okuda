@@ -88,21 +88,29 @@ export function pageStep(scroll: number, height: number, step: number): number {
   return Math.max(0, scroll + step * stride);
 }
 
+/** **A paragraph starts with a word.** A block start must carry a letter or a
+ *  digit: a rule (`─────`), the block terminator (`█ ── █`) and a fence marker
+ *  are *furniture* — they separate blocks and are not blocks. Without this,
+ *  `}` lands on a table's closing rule, which is the one element on the page
+ *  that claims nothing (dogfood find, 2026-12-25; see the style guide's
+ *  no-horizontal-rules entry for why the rule is discouraged and this is still
+ *  a reader defect — an author cannot make a rule not be a separated line). */
+const startsBlock = (line: string): boolean => /[\p{L}\p{N}]/u.test(bare(line));
+
 /** Indices of paragraph-start lines (BRF-OKUDAGRAM-STEP, the VI
- *  stride): the first line of each blank-separated block, over the
- *  rendered array. A paragraph is the unit the voice interface steps
+ *  stride): the first line of each blank-separated block **that carries text**,
+ *  over the rendered array. A paragraph is the unit the voice interface steps
  *  by — the shared definition speak-md must honour or the screen and
- *  the voice desync. The fence markers do not survive render, so a
- *  code block's internal blank lines split it: every line stays
- *  reachable (the invariant holds); unit purity inside fences is
- *  dogfood's to request. Pure. */
+ *  the voice desync. A code block's internal blank lines split it (the fence
+ *  markers do not survive render): every line stays reachable, which is the
+ *  invariant; unit purity inside fences is dogfood's to request. Pure. */
 export function paragraphStarts(lines: string[]): number[] {
   const out: number[] = [];
   let inBlock = false;
   for (let i = 0; i < lines.length; i++) {
-    const blank = bare(lines[i]!).trim() === "";
-    if (!blank && !inBlock) out.push(i);
-    inBlock = !blank;
+    const text = startsBlock(lines[i]!);
+    if (text && !inBlock) out.push(i);
+    inBlock = text;
   }
   return out;
 }

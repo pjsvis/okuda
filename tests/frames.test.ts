@@ -75,6 +75,26 @@ describe("frames — the step's two strides (BRF-OKUDAGRAM-STEP)", () => {
     for (let i = 0; i < total; i++) expect(seen.has(i)).toBe(true);
   });
 
+  test("paragraphStarts: furniture is not a paragraph — a rule, the terminator, a fence marker", () => {
+    // Dogfood 2026-12-25: `}` landed on a table's closing rule. A block start
+    // must carry a word; a rule and the terminator rail claim nothing, and the
+    // fence markers do not survive render at all.
+    const lines = [
+      "  intro", // 0 start
+      "",
+      "  │ a │ b │", // 2 start — a table row is text
+      "  ─────", // 3 the header rule: attached, not a start either way
+      "",
+      "  ─────", // 5 a closing rule, separated — NOT a start
+      "",
+      "  after", // 7 start
+      "",
+      "  █ ───────────────────────────── █", // 9 the terminator — NOT a start
+      "",
+    ];
+    expect(paragraphStarts(lines)).toEqual([0, 2, 7]);
+  });
+
   test("paragraphStarts: blank-separated blocks over the rendered array", () => {
     const doc = [
       "  # Heading",   // 0 — a heading is a block start
