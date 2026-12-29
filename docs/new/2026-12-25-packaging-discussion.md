@@ -48,9 +48,8 @@ Our current dependency list includes `ripgrep` (`rg`), `fzf`, and `chroma`. Each
 | **ripgrep (`rg`)** | Static Rust binary | \~4–6 MB | Embed as sidecar (or link ignore \+ grep-searcher crates directly in Rust) | Trivial to spawn; use `--json` for structured output. Only replace with Rust crates if spawn overhead hurts at high call frequency. |
 | **fzf** | Static Go binary | \~3–5 MB | Embed as sidecar | **Interactive TTY wiring required:** pipe candidates into `stdin`, capture selection from `stdout`, and set `stderr: "inherit"` so `fzf` renders its TUI. |
 | **Chroma** *(alecthomas/chroma)* | Static Go binary | \~12–15 MB | Embed as sidecar | Static binary with zero dynamic library dependencies; follows the same extract-and-cache pattern. |
-| **ChromaDB** *(Vector DB)* | Python / Rust server | Heavy | **Do not embed Python; use its Rust server binary, remote HTTP, or replace with embedded sqlite-vec / lancedb in Rust** | Embedding a Python virtual environment inflates a \~75 MB CLI into a \~500 MB maintenance liability. |
 
-*Note: Confirm whether "Chroma" refers to `alecthomas/chroma` (syntax highlighter) or ChromaDB (vector database). Assuming the Go highlighter, all three sidecars are static binaries totaling \~22 MB, keeping the complete standalone executable around 70–85 MB.*
+*Note: "Chroma" here is `alecthomas/chroma`, the Go syntax highlighter — the only Chroma in the dependency set. All three sidecars are static binaries totaling \~22 MB, keeping the complete standalone executable around 70–85 MB.*
 
 ## **Extract-and-Cache Pattern**
 
@@ -111,7 +110,6 @@ This exact "Bun standalone binary \+ native sidecars" pattern is proven in high-
 
 # **8\. Open Decisions for Discussion**
 
-* **Clarify Chroma Dependency:** Confirm whether we are bundling `alecthomas/chroma` (Go syntax highlighter) or ChromaDB (vector database).  
 * **Target Platform Matrix:** Finalize supported OS/architecture targets (macOS arm64/x64, Linux x64/arm64 `glibc` vs. `musl`, Windows x64) and whether baseline non-AVX2 x64 builds are needed.  
 * **Distribution Channels:** Decide between direct GitHub Releases/Homebrew binaries only vs. adding a thin npm wrapper package (OpenCode pattern).  
 * **Signing & Notarization:** Determine code-signing certificates and CI pipeline setup for macOS notarization and Windows Authenticode signing (for both outer binary and extracted `.exe` sidecars).  
