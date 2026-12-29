@@ -570,6 +570,12 @@ pin-install *args:
     #!/usr/bin/env bash
     exec bun scripts/rex-theme.ts --install "$@"
 
+# The one palette
+[group('build')]
+palette *args:
+    #!/usr/bin/env bash
+    exec bun scripts/palette.ts "$@"
+
 # Palette ranking
 [group('build')]
 ranking *args:

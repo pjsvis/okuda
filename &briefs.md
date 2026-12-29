@@ -2,7 +2,7 @@
 
 <!-- decide:begin (derived — do not hand-edit) -->
 
-**22 live · 161 archived · 32 tabled** — 0 to move · 0 disagreeing · 0 phantom · 1 editorial · 6 silent · 10 ticketed. *Converged: nothing to reconcile, only decisions left.*
+**22 live · 161 archived · 32 tabled** — 0 to move · 0 disagreeing · 0 phantom · 1 editorial · 5 silent · 10 ticketed. *Converged: nothing to reconcile, only decisions left.*
 
 *Derived by `scripts/brief-queue.ts --write`; do not hand-edit. Regenerate: `just decide`.*
 
@@ -23,7 +23,6 @@ Nothing waits on these and no Thing records them. The question per row is **what
 | BRF-TEMPORAL-WINDOW | -8d | The temporal window — the date the reader already types, a |
 | BRF-FGP-CARD | -16d | The FGP card — the pair painted into the cells, so a surfa |
 | BRF-SURFACE-PLAN | -16d | The surface plan — the pair's lifecycle as bytes, and noth |
-| BRF-PALETTE-SOURCE | -64d | One palette, two projections — the canonical frame and the |
 
 ### Ticketed, live — the load-bearing set
 

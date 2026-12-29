@@ -6,7 +6,19 @@ callsign: BRF-PALETTE-SOURCE
 # Brief: One palette, two projections — the canonical frame and the ANSI slots generated from it
 
 **Date:** 2026-12-29
-**Status:** Open
+**Status:** In Progress
+**Revised in part, 2026-12-29** — `ADR-GLASS-BESIDE-INK-100`. Writing the
+projection answered three questions the brief had settled on aesthetics, and the
+answers came from the code and the palette's own constants. (1) The glass is a
+**sibling file** (`src/palettes/okuda-glass.json`), not a `frame` section inside
+`src/palettes/okuda.json`: five consumers iterate the ink table as `role → hex`,
+so a nested object there is `ratio()`'d as a colour. (2) There is **no `@hue`
+layer** and no `@`-references: ANSI's position *is* the vocabulary, so the
+projection names ink roles by slot and a synonym table would have no second
+reader. The `@`-resolver this brief budgeted for is not built, and none is
+needed. (3) The 4.5:1 threshold is **withdrawn** — this house's floor is 3,
+prose is 7, and slot 5 clears the floor at 4.16:1, so `state-parked` is not
+lifted.
 
 ## Context
 
@@ -163,6 +175,22 @@ evidence exists and the refusal is spent. That reversal is an ADR, not an edit.
 palette` does not exist yet, so the control is the ratio table in Evidence,
 recomputed and diffed; `just ground` and `just contrast` to `tmp/`.
 
+**Built 2026-12-29 — phases 0–2 land, and nothing is claimed beyond them.** The
+controls are in `tmp/phase0-palette/` (`okuda.json` sha256 unchanged;
+`just contrast`, `just surface`, `just lightcard --rung 8` and a `--no-color`
+render byte-identical after `FLOOR` moved into `src/pair.ts`).
+`src/palettes/okuda-glass.json` holds eleven colours — the ground, the ink, the
+cursor and its text, the selection pair, and five brights — and holds *no hex an
+ink role already owns*: the gate's first run caught `quiet`, `bright` and
+`brights.yellow` as second copies of `muted`, the ink and `state-todo`, and they
+are gone. `just palette` prints the sixteen slots with the reading that earns
+each one, the two sub-floor exemptions quoting the house's own reason, the four
+keys outside the slots, and the two identity hues a 16-slot frame cannot hold
+(`heading`, `table-header`). `tests/frame.test.ts` (15 cases) pins the split, the
+ladder agreement, the drops, the identity hexes and the lift claim, with two
+controls that prove each gate can fail. Phases 3–5 (the libghostty emitters, the
+Rex blob, the machines crossing) are **not started**.
+
 **Phase 1 — the canonical file.** Add `frame` and `hue` entries to
 `src/palettes/okuda.json`; ink roles that name a hue become `"@name"`; the
 resolver in `src/palette.ts` expands them at import. Referee: every rendered hex
@@ -240,6 +268,16 @@ seam rule, `AGENTS.md`); the machines-side change is the operator's to make.
   different L. Any program drawing `\e[33m` and `\e[93m` as one family will see
   the seam. Declared, not hidden — and the alternative (drop the ceiling yellow)
   costs the palette's most-used lamp.
+
+## What changed from the first draft of this brief
+
+| part | first draft (same day) | now |
+|---|---|---|
+| where the glass lives | a `frame` key inside `okuda.json` | `src/palettes/okuda-glass.json`, a sibling |
+| the hue names | an `@hue` table, roles referring to it | none — the slot number is the name (`src/frame.ts`, `SLOTS`) |
+| slot 5 (magenta) | lifted to reach 4.5:1 | `state-parked` at 4.16:1, above the house floor of 3 |
+| the brights | six, including `brights.yellow` | five; slot 11 is `state-todo`, slot 15 is the ink |
+| `FLOOR` | read from `scripts/contrast.ts` | moved to `src/pair.ts`, re-exported; referee identical |
 
 ## Related
 

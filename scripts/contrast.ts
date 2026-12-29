@@ -29,8 +29,8 @@ import { join } from "node:path";
 // ladder's callers do not know it moved (BRF-LAUNCH-CONTRACT phase 1). The
 // printed numbers must not change: `just surface`/`contrast`/`lightcard`/
 // `headroom` are the referee.
-import { luminance, oklch, oklchL, ratio, type Oklch } from "../src/pair";
-export { luminance, oklch, oklchL, ratio, type Oklch };
+import { FLOOR, luminance, oklch, oklchL, ratio, type Oklch } from "../src/pair";
+export { FLOOR, luminance, oklch, oklchL, ratio, type Oklch };
 
 export interface Pair {
   /** The rung's number. `0` is the control: the terminal's shipped default. */
@@ -423,14 +423,6 @@ export function configFile(pairs: Pair[] = PAIRS): string {
 //  `ordered` (nothing crosses a black ink) while being unreadable, which is the
 //  false negative that made this brief necessary. One verdict, both questions,
 //  because a person at a terminal needs one answer and not a diagram.
-
-/** The floor a role must clear against the ground. **3:1**, and it is a chosen
- *  constant rather than a derived one: it is the accessible minimum for
- *  non-text marks, and below it a structural mark stops being distinguishable
- *  from the ground at a glance — which is the whole job of `muted` (rules,
- *  table pipes) and of the state glyphs. Named so a future reader can argue with
- *  the number instead of hunting a literal. */
-export const FLOOR = 3;
 
 /** **The torch.** WCAG's ratio is `(Yhi + 0.05) / (Ylo + 0.05)`, and the `0.05`
  *  is an allowance for ambient light landing on the glass. A torch — or a sunlit

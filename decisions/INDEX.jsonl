@@ -96,3 +96,4 @@
 {"file":"097-the-table-window.md","date":"2026-11-25","status":"Accepted","summary":"A wide table scrolls inside the paper, and says so","meta":{},"callsign":"ADR-TABLE-WINDOW-097"}
 {"file":"098-the-silcrow-in-the-cahier.md","date":"2026-11-25","status":"Accepted","summary":"The cahier's silcrow is `#`, and it takes no keyboard actuator","meta":{},"callsign":"ADR-SILCROW-IN-THE-CAHIER-098"}
 {"file":"099-the-keymap-subtracts.md","date":"2026-12-25","status":"Accepted","summary":"One key, one unit — the modes are subtracted","meta":{},"callsign":"ADR-KEYMAP-SUBTRACTION-099"}
+{"file":"100-glass-beside-ink.md","date":"2026-12-29","status":"Accepted","summary":"The glass sits beside the ink, and the projection names roles rather than hues","meta":{},"callsign":"ADR-GLASS-BESIDE-INK-100"}

@@ -1,0 +1,16 @@
+{
+  "rung": 8,
+  "ground": "#221f1c",
+  "ink": "#d6cfc4",
+  "cursor": "#d6cfc4",
+  "cursorText": "#221f1c",
+  "selection": "#3a3633",
+  "selectionInk": "#d6cfc4",
+  "brights": {
+    "red": "#ff6462",
+    "green": "#6de06c",
+    "blue": "#6e9cd1",
+    "magenta": "#b583bd",
+    "cyan": "#7bf6ff"
+  }
+}

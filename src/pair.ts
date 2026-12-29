@@ -67,6 +67,19 @@ const hex2rgb = (h: string): [number, number, number] => {
   ];
 };
 
+/** The floor a role must clear against the ground. **3:1**, and it is a chosen
+ *  constant rather than a derived one: it is the accessible minimum for
+ *  non-text marks, and below it a structural mark stops being distinguishable
+ *  from the ground at a glance — which is the whole job of `muted` (rules,
+ *  table pipes) and of the state glyphs. Named so a future reader can argue with
+ *  the number instead of hunting a literal.
+ *
+ *  It lives here rather than in `scripts/contrast.ts` because the frame's
+ *  projection (`src/frame.ts`) gates ANSI slots on it, and a `src/` module that
+ *  imported a script would drag a CLI's `main` in with its arithmetic.
+ *  `scripts/contrast.ts` re-exports it, so every existing caller is unchanged. */
+export const FLOOR = 3;
+
 /** Linear-light relative luminance, WCAG 2.0. */
 const lin = (c: number): number => {
   const v = c / 255;
