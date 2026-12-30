@@ -74,6 +74,7 @@ const POLICY: Policy[] = [
   { key: "tui.ts env:OKUDA_CLONE", rung: "declare", why: "which host integration to actuate; a declared choice, never guessed" },
   { key: "tui.ts env:OKUDA_CLONE_CMD", rung: "declare", why: "the host's own command, run verbatim" },
   { key: "tui.ts env:OKUDA_FRAME_LOG", rung: "control", why: "the frame trace IS the second instrument — the reading that settled the widening jolt (ADR-WIDENING-LAG-054)" },
+  { key: "tui.ts env:OKUDA_SURFACE_INHERIT", rung: "declare", why: "set it and the glass is not asked which card fits it; the shipped card, as before the ask existed" },
   { key: "tui.ts env:TMUX", rung: "declare", why: "presence selects the multiplexer path for a dereference" },
   { key: "width.ts env:FZF_PREVIEW_COLUMNS", rung: "declare", why: "the preview pane hands us its width; its presence means 'you are in a preview'" },
   // ── the glass's identity, as the host states it. The pair's tenancy reads

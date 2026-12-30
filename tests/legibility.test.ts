@@ -230,11 +230,14 @@ describe("the OSC probe — the parse, which is the half a gate can hold", () =>
   const { parseOscReply, multiplexer } = require("../src/surface-plan") as typeof import("../src/surface-plan");
 
   test("both spellings in the wild: xterm's rgb: and the newer hex form", () => {
+    // `end` is where the next reader's bytes begin — the field that stopped the
+    // TUI eating a keystroke that arrived in the same read as the answer.
     expect(parseOscReply("\x1b]11;rgb:1e1e/1e1e/2e2e\x1b\\", 11)).toEqual({
       hex: "#1e1e2e",
       raw: "rgb:1e1e/1e1e/2e2e",
+      end: 25,
     });
-    expect(parseOscReply("\x1b]10;#cdd6f4\x07", 10)).toEqual({ hex: "#cdd6f4", raw: "#cdd6f4" });
+    expect(parseOscReply("\x1b]10;#cdd6f4\x07", 10)).toEqual({ hex: "#cdd6f4", raw: "#cdd6f4", end: 13 });
   });
 
   test("a short channel is a fraction of its width, not a left-aligned pattern", () => {

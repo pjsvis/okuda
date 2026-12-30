@@ -18,6 +18,8 @@
 import { detectColorMode, makeStyler, type Styler } from "./ansi";
 import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from "./vectors";
 
+import { cardFor, isShippedPalette } from "./card";
+import { askPair, terminalPorts } from "./surface-read";
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
 import { cahierArgs, resolveCahier } from "./cahier";
 import { headingSourceLine } from "./heading";
@@ -848,9 +850,13 @@ const SHOW_CURSOR = "\x1b[?25h";
  * colour mode is not "none" (brief: NO_COLOR/TERM=dumb fall back to stream).
  */
 export async function runTui(opts: TuiOptions): Promise<void> {
-  const palette = opts.palette ?? loadPalette();
+  // `let`, not `const`: the card the glass asks for is chosen after raw mode is
+  // on (the reply needs it) and before the first frame. The closures below read
+  // both bindings at call time, so reassigning them is enough — there is no
+  // second styler to keep in step.
+  let palette = opts.palette ?? loadPalette();
   const color = detectColorMode(process.env as NodeJS.ProcessEnv);
-  const styler = makeStyler(palette, color);
+  let styler = makeStyler(palette, color);
   const muted = (s: string) => styler.role("muted", s);
   const badge = (s: string) => styler.badge(s);
 
@@ -1633,7 +1639,41 @@ export async function runTui(opts: TuiOptions): Promise<void> {
   // before the first read so no FUT frames the launch).
   process.stdin.setRawMode?.(true);
   process.stdin.resume();
+
+  // **The ask: which card does this glass want?** (BRF-OWN-SURFACE, phase 2a.)
+  // Read-only — a read is not a mutation, so there is nothing to give back and
+  // no residue to price; a host that says nothing leaves the shipped card
+  // exactly as it was. Two deliberate asymmetries against the owning half:
+  //
+  //  - **No multiplexer refusal.** Under `$TMUX` the reply may describe the pane
+  //    rather than the glass — and for *choosing a card* that is the best
+  //    information there is, because the pane is what the reader is looking at.
+  //    Owning is the act whose blast radius is panes we do not own; reading is
+  //    not that act.
+  //  - **A declared palette wins; the shipped one does not.** `opts.palette`
+  //    carrying a principal's own table or `--palette` is a statement, and a
+  //    statement is not a default to be measured away. Carrying *the shipped
+  //    table* is not a statement — every caller hands that on — so it is asked
+  //    about like any other default (`isShippedPalette`).
+  //
+  // The window is one round trip (~1–5 ms on every host measured); a keystroke
+  // typed inside it is swallowed by the ask, which is why it is not longer.
+  let leftover = "";
+  if (!process.env.OKUDA_SURFACE_INHERIT && (opts.palette === undefined || isShippedPalette(opts.palette))) {
+    const asked = await askPair(terminalPorts(process.stdin, process.stdout));
+    const card = asked.bgHex ? cardFor(asked.bgHex) : null;
+    if (card?.name === "light") {
+      palette = card.palette;
+      styler = makeStyler(palette, color);
+    }
+    frameTrace(`card ${card ? card.name : "unasked"} — ${card?.why ?? "no reply, the shipped card"}`);
+    // A keystroke that arrived in the same read as the answers is not the ask's
+    // to keep: replay it into the key loop rather than dropping it.
+    if (asked?.leftover) leftover = asked.leftover;
+  }
+
   process.stdin.on("data", onKey);
+  if (leftover) onKey(Buffer.from(leftover, "utf8"));
 
   // Resize: re-render at the new geometry. Preserve the reading position by
   // anchoring on the non-blank line nearest the viewport middle (the eye

@@ -86,22 +86,25 @@ describe("surface-plan — every refusal emits nothing", () => {
 describe("surface-plan — the reply parse is one derivation", () => {
   test("X11 `rgb:` is a fraction of the maximum, not a left-aligned pattern", () => {
     // `f` in one digit is 15/15, i.e. #ff — the case a naive parse gets quietly wrong.
-    expect(parseOscReply(`\x1b]11;rgb:f/f/f\x1b\\`, 11)).toEqual({ hex: "#ffffff", raw: "rgb:f/f/f" });
+    // `end` is pinned with the value: the bytes after the terminator are the
+    // next reader's, and a parse that cannot say where it stopped eats them.
+    expect(parseOscReply(`\x1b]11;rgb:f/f/f\x1b\\`, 11)).toEqual({ hex: "#ffffff", raw: "rgb:f/f/f", end: 16 });
     expect(parseOscReply(`\x1b]10;rgb:1e1e/1e1e/2e2e\x07`, 10)).toEqual({
       hex: "#1e1e2e",
       raw: "rgb:1e1e/1e1e/2e2e",
+      end: 24,
     });
   });
 
   test("the hex spelling normalises for reading and keeps the raw for giving back", () => {
     const parsed = parseOscReply(`\x1b]10;#CDD6F4\x1b\\`, 10);
-    expect(parsed).toEqual({ hex: "#cdd6f4", raw: "#CDD6F4" });
+    expect(parsed).toEqual({ hex: "#cdd6f4", raw: "#CDD6F4", end: 14 });
   });
 
   test("the wrong code, or no reply, is not a reading", () => {
     expect(parseOscReply(`\x1b]11;rgb:1e1e/1e1e/2e2e\x1b\\`, 10)).toBeNull();
     expect(parseOscReply("no escape here", 10)).toBeNull();
-    expect(parseOscReply(`\x1b]10;not-a-colour\x1b\\`, 10)).toEqual({ hex: null, raw: "not-a-colour" });
+    expect(parseOscReply(`\x1b]10;not-a-colour\x1b\\`, 10)).toEqual({ hex: null, raw: "not-a-colour", end: 19 });
   });
 });
 

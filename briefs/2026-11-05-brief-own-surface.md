@@ -192,15 +192,36 @@ main screen never shows a frame of our ground), the refusal cases (no read, a
 multiplexer marker, no tty), and that `surfacePlan` emits nothing at all when the
 verdict is `inherit`.
 
-**Phase 2a — the read, and the card it chooses.** A pure chooser: the measured
-ground's luminance in, `referencePair()` or the derived light card out, wired at
-entry in `src/tui.ts`. **Read-only**: no set, no restore, no residue, nothing to
-give back — so it needs no warrant beyond the probe's `QUERY OK` rows it already
-has, and it is the half that produces the 16-of-22 → 1-of-22 result above. The
-chooser is also the honest place to decide what a *proxied* read means: under a
-multiplexer the answer may be the pane's composited ground, which is the best
-information available for choosing a card even where it is not good enough for
-setting one.
+**Phase 2a — the read, and the card it chooses.** ✓ **Landed 2026-12-30.**
+
+A pure chooser — `src/card.ts:cardFor(ground)` — with the measurement as the
+rule: each card's own ink against the reported ground, the higher ratio winning,
+so there is no brightness threshold to defend and `src/pair.ts` stays the one place
+a pair becomes a number. The ask is `src/surface-read.ts:askPair`, ports injected
+and clock-free, and the derivation itself is committed as
+`src/palettes/okuda-light.json` and gated (`just lightcard --gate` fails when the
+file drifts from `deriveLightCard`) — derived in the script, printed in the
+tree, never re-derived in the paint path.
+
+**Read-only**: no set, no restore, no residue, nothing to give back. Wired at
+entry in `src/tui.ts` between raw mode and the key loop, overridden by an
+explicit `--palette` or a principal's own table (`isShippedPalette` — a
+*declaration* stands; the shipped default does not), and switched off entirely by
+`OKUDA_SURFACE_INHERIT`.
+
+The three smoke runs through a pty, with the reply supplied by the harness:
+
+| stdio says | trace |
+|---|---|
+| `rgb:ffff/ffff/ffff` (Apple light) | `card light — on #ffffff: dark ink 1.55:1 vs light ink 10.89:1` |
+| `rgb:2222/1f1f/1c1c` (ours) | `card dark — on #221f1c: dark ink 10.60:1 vs light ink 1.50:1` |
+| silence | `card unasked — no reply, the shipped card` |
+
+◆ **Two bugs the smoke runs found, both about who owns the bytes.** The reply and
+a keystroke arrive in the same read, so the ask must say where its sequence ended
+(`parseOscReply` now returns `end`) and hand the tail back on **every** path — the
+silent one included. Without it the first run ate the `q` and the second hung on
+silence: a reader that swallows a keystroke is a hung session, not a slow one.
 
 **Phase 2b — the session owns the ground.** `src/tui.ts` enters the pair
 immediately after the alt screen and leaves it in the documented exit order

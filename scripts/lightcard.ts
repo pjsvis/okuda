@@ -51,9 +51,24 @@
  *   bun scripts/lightcard.ts --gate          # the derivation's own arithmetic
  */
 
+import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { FLOOR, NOT_ON_GROUND, floor, luminance, okudaPalette, ratio, referencePair } from "./contrast";
 import { paperInk } from "./paper";
 import type { Palette } from "../src/palette";
+
+/** Where the derived card is committed, so `src/card.ts` can read it at import
+ *  time instead of re-deriving a palette in the paint path. */
+export const LIGHT_CARD_PATH = resolve(import.meta.dir, "..", "src", "palettes", "okuda-light.json");
+
+/** The committed file's canonical text, or null when it is not there yet. */
+const readCommitted = (): string | null => {
+  try {
+    return readFileSync(LIGHT_CARD_PATH, "utf8").trimEnd();
+  } catch {
+    return null;
+  }
+};
 
 /** The dark card's ground, named once so the gate's one line can say which pair
  *  it moved from. */
@@ -340,6 +355,17 @@ function main(argv: string[]): number {
   const card = deriveLightCard(palette, refPair, ground);
   const source = sourceRows(palette, refPair);
   const fails = cardFails(card, source);
+
+  // **Derived, committed, and gated** — the same shape as FAMILY.md: the
+  // renderer reads a committed file at import time, and this gate is what keeps
+  // the file from drifting away from its derivation. `src/card.ts` chooses
+  // between the two cards at runtime, so it cannot afford to re-derive: a
+  // derivation in the paint path is a second opinion about the palette.
+  if (argv.includes("--write")) {
+    writeFileSync(LIGHT_CARD_PATH, `${JSON.stringify(card, null, 2)}\n`);
+    console.log(`lightcard: wrote ${LIGHT_CARD_PATH} — ${card.ground} / ${card.ink}`);
+    return 0;
+  }
   if (argv.includes("--json")) {
     console.log(JSON.stringify({ card, rows: cardRows(card), fails }, null, 2));
     return 0;
@@ -348,6 +374,12 @@ function main(argv: string[]): number {
     // The verdict alone on pass; the reading is a deliberate invocation
     // (ADR-GATE-TWO-RENDERS-085). A gate that prints 25 rows on every green run
     // is the wall the next failure has to be found in.
+    const committed = readCommitted();
+    if (committed !== JSON.stringify(card, null, 2)) {
+      if (committed === null) console.log(`lightcard: FAILS — ${LIGHT_CARD_PATH} is missing; run \`just lightcard --write\``);
+      else console.log(`lightcard: FAILS — ${LIGHT_CARD_PATH} is stale; run \`just lightcard --write\``);
+      return 1;
+    }
     const bad = fails.belowFloor.length > 0 || fails.extra.length > 0;
     if (bad) console.log(cardText(card, "derived · rank preserved", source));
     console.log(

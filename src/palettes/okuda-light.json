@@ -1,0 +1,29 @@
+{
+  "ground": "#fffcf0",
+  "ink": "#3e3d37",
+  "palette": {
+    "heading": "#004183",
+    "code-text": "#5b2d00",
+    "blockquote": "#614712",
+    "link": "#004457",
+    "link-text": "#903000",
+    "link-url": "#3b795d",
+    "badge-bg": "#654300",
+    "badge-fg": "#e1e1e1",
+    "emphasis": "#614712",
+    "strong": "#6d500d",
+    "table-header": "#574c23",
+    "table-key": "#614712",
+    "muted": "#a1b1c0",
+    "diagram-border": "#4575ae",
+    "diagram-arrow": "#654300",
+    "diagram-text": "#584a2d",
+    "alert": "#d80000",
+    "state-ok": "#185618",
+    "state-todo": "#3d3100",
+    "state-parked": "#9b68a3",
+    "state-failed": "#d80000",
+    "doc-ref": "#51410a",
+    "vector": "#c30521"
+  }
+}

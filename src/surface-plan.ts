@@ -118,13 +118,20 @@ export function multiplexer(host: HostEnv): string | null {
 }
 
 /** `rgb:R/G/B` with each channel 1–4 hex digits, or `#rrggbb`. Both spellings are
- *  in the wild: xterm-family hosts answer in `rgb:`, several newer ones in hex. */
-export function parseOscReply(reply: string, code: number): { hex: string | null; raw: string } | null {
+ *  in the wild: xterm-family hosts answer in `rgb:`, several newer ones in hex.
+ *
+ *  `end` is where the sequence stopped, and it is part of the answer because the
+ *  bytes *after* it are somebody else's: on the TUI's launch path the reply and
+ *  a keystroke arrive in the same read, and a reader that cannot say where its
+ *  sequence ended eats the keystroke (measured 2026-12-30 — the first smoke run
+ *  hung on the `q` it had swallowed). */
+export function parseOscReply(reply: string, code: number): { hex: string | null; raw: string; end: number } | null {
   // \e]11;rgb:1e1e/1e1e/2e2e\e\\   |   \e]10;#cdd6f4\a
   const re = new RegExp(`\\x1b\\]${code};([^\\x07\\x1b]*)(?:${ESC}\\\\|${BEL})`);
   const m = reply.match(re);
   if (!m) return null;
   const raw = m[1]!;
+  const end = (m.index ?? 0) + m[0].length;
   const rgb = raw.match(/^rgb:([0-9a-f]{1,4})\/([0-9a-f]{1,4})\/([0-9a-f]{1,4})$/i);
   if (rgb) {
     const scale = (s: string): string => {
@@ -136,10 +143,10 @@ export function parseOscReply(reply: string, code: number): { hex: string | null
       const max = (1 << (4 * s.length)) - 1;
       return Math.round((parseInt(s, 16) / max) * 255).toString(16).padStart(2, "0");
     };
-    return { hex: `#${scale(rgb[1]!)}${scale(rgb[2]!)}${scale(rgb[3]!)}`, raw };
+    return { hex: `#${scale(rgb[1]!)}${scale(rgb[2]!)}${scale(rgb[3]!)}`, raw, end };
   }
   const hex = raw.match(/^#[0-9a-f]{6}$/i);
-  return hex ? { hex: raw.toLowerCase(), raw } : { hex: null, raw };
+  return hex ? { hex: raw.toLowerCase(), raw, end } : { hex: null, raw, end };
 }
 
 /** Why this host must be inherited rather than owned, or null when it may be
