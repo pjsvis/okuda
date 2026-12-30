@@ -168,7 +168,11 @@ export function paintReceipt(
   lines.push("");
   if (badBg) lines.push(`verdict: NOT PAINTABLE at ${badBg.test.id} — backgrounds themselves do not take here`);
   else if (badBadge && verdicts.some((v) => BACKGROUNDS.includes(v.test.id) && v.seen === "yes"))
-    lines.push("verdict: PAINTS, but does not hide a glyph in its own colour — bg = fg badges show marks (text-layer alpha)");
+    lines.push(
+      "verdict: PAINTS, but does not hide a glyph in its own colour — bg = fg badges show marks. " +
+        "Look for a contrast setting in the host first (Rex: Improve text contrast, DEPENDENCIES.md): " +
+        "a floor that rewrites text colour explains this, and text alpha does not need to.",
+    );
   else if (badBadge) lines.push(`verdict: badge pattern fails at ${badBadge.test.id}, and no background depth passed to compare against`);
   else if (!unknown) lines.push("verdict: PAINTABLE — the badge pattern, all three depths");
   if (unknown) lines.push("verdict: INCOMPLETE — an unanswered test is not a pass");

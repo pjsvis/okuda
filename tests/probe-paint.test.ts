@@ -114,6 +114,9 @@ describe("probe-paint — the verdict must not contradict its own rows", () => {
       })),
     ).join("\n");
     expect(lines).toContain("PAINTS, but does not hide a glyph in its own colour");
+    // …and it points at the switch that produced it, so the next reader does not
+    // file a bug against a terminal that is doing what it was asked.
+    expect(lines).toContain("contrast setting");
     expect(lines).not.toContain("NOT PAINTABLE");
   });
 
