@@ -102,8 +102,28 @@ session-scoped ownership, the read-gate, the restore, a way to turn it off.
 
 ## Preconditions
 
-1. `bun scripts/probe-osc.ts` run **in a real pane** on both hosts, with `--set`,
-   reporting `OWNED-ABLE`. Paste the receipt into this brief when it lands.
+1. `just probe-osc --set` run **in a real pane**, once per terminal, reporting
+   `OWNED-ABLE`. The recipe is the script's own name, so there is one actuator
+   and no second spelling of it. `--json` makes a receipt pasteable; the read-only
+   run (`just probe-osc`) is the first pass, because it cannot taint a pane.
+
+### The receipts — one row per terminal
+
+A host that fails is **named**, not assumed away. `just probe-osc --json` is the
+pasteable form; the read-only run fills `Reply`, `--set` fills `Set` and
+`Restore`.
+
+| Terminal | Reply | Set | Restore | Verdict |
+| --- | --- | --- | --- | --- |
+| Apple Terminal (macOS) | ☐ | ☐ | ☐ | ☐ |
+| Ghostty under Herdr (Omarchy) | ☐ | ☐ | ☐ | ☐ |
+| tmux, either host | refused by design | — | — | inherit |
+| any further xterm-compatible | ☐ | ☐ | ☐ | ☐ |
+
+The Apple row is the one to run first, and the expectation is `NO REPLY` — it is
+the member of the family least likely to answer `OSC 10;?`. If it does refuse,
+the warrant converts from a single gate into a **capability tier** — own where
+answered, inherit where not — rather than being weakened to let a host through.
 2. A pty-free test seam, in the shape `tests/tui.test.ts` already uses: the
    lifecycle is a **pure function returning an ordered byte list**, and the loop
    writes it. `syncWrap` and `decodeKey` are the precedent — no spawn, no pty.
@@ -128,10 +148,42 @@ in the probe is the pattern.
 
 **Phase 3 — the switch, the receipt, the amendment.** `--no-own-surface` (and an
 env opt-out) for a principal whose terminal already holds the pair; one line on the
-debug channel when the verdict is `inherit` and why; `ADR-GLASS-INK-073` amended —
+debug channel when the verdict is `inherit` and why; **the closing receipt** (below);
+`ADR-GLASS-INK-073` amended —
 **the refusal is lifted for Gloam's instantiation and stands for the stdout
 renderer** — with the probe's receipt as the price of admission; `just probe-osc`
 recipe; a debrief.
+
+### The closing receipt, and the pastable correction
+
+One line, on the **main screen**, after the alt screen is left — so it lands in
+scrollback where the eye already is and survives the session that printed it.
+Three cases, and the line says which:
+
+| Case | Line |
+|---|---|
+| owned, restored | `glass owned #221f1c/#d6cfc4 · restored` |
+| owned, restore did not match | `glass owned #221f1c/#d6cfc4 · RESTORE DID NOT MATCH — paste: …` |
+| inherited (no reply, multiplexer, `--no-own-surface`) | `glass inherited (<reason>)` — debug channel only, as now |
+
+The correction is two sequences, and the whole point is that they are the *undo*
+of an act we deliberately did not take: the plan sets `OSC 10`/`OSC 11` and
+nothing else, so the receipt hands back `OSC 110`/`OSC 111` — reset-to-initial for
+the same two resources — rather than pretending the palette or the cursor moved.
+
+```sh
+printf '\x1b]110\x1b\\'     # foreground back to the host's default
+printf '\x1b]111\x1b\\'     # background back to the host's default
+```
+
+◆ **The remedy is available exactly where it is needed.** A correction is only
+ever printed when the query *answered* — no reply means nothing was set — and the
+family that answers `OSC 10;?` is the family that honours `OSC 110`/`111`. That is
+an expectation, not a measurement, and the receipt is how it gets tested: if the
+pasted pair does nothing visible, `reset` (a full RIS) remains the blunt fallback
+and the receipt should say so in one more word. A terminal that ignores the
+correction it was handed is a `NO REPLY` host wearing a reply's clothes, and the
+brief's warrant already treats that class as a rejection rather than a risk.
 
 ## Acceptance Criteria
 
@@ -148,6 +200,9 @@ recipe; a debrief.
    except for one debug line — no set, no restore, no residue.
 7. The ADR amendment names the probe and the hosts it passed on, and a host that
    fails it is named, not assumed away.
+8. The closing receipt is printed on the main screen in both owned cases, carries
+   the exact bytes to paste when the restore did not match, and says nothing at all
+   on the inherited path except the existing debug line.
 
 ## Notes
 
