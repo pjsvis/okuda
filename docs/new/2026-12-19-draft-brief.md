@@ -41,6 +41,9 @@ The following items require documentation. We should try and produce a document 
   - the authoring style guide should be explained in the context of the above
 - the shared contextual space for ai-agents and humans needs explanation
 - restricted grammar, mermaid diagrams and the actuator keys need explanations
+- in the onion search: decisions/ should show the decisions in decending order so that the most recent decision is at the top of the list, similar to our reverse date ordering convention
+- in our paragraph stepper we seem to consider the HR at the end of a table to be a paragraph
+
 
 ## Summary
 
