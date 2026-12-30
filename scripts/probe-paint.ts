@@ -20,6 +20,17 @@
  * words. One keystroke answers it: `y` as described, `n` as described but wrong,
  * `s` for no answer (it counts as unknown, never as a pass).
  *
+ * **Two corrections the first receipt (Rex, 2026-12-30) forced.** The 256- and
+ * 16-colour rows said "a BLUE block" — but those depths are the *host's* palette,
+ * which a theme is free to remap, so "not blue" is not "not painted". They now ask
+ * about *placement* ("a solid block of some colour"), which is the capability under
+ * test, and leave the colour's identity to the depths that spell it exactly. And a
+ * sixth test exists because that receipt was self-contradictory: 24-bit
+ * backgrounds with a contrasting glyph painted, while `bg = fg` did not. That
+ * isolates the property the badge actually relies on — **a glyph of the same
+ * colour as its background disappears** — which is a compositing assumption, not a
+ * paint.
+ *
  * Usage:
  *   bun scripts/probe-paint.ts            # draw, ask, print the receipt
  *   bun scripts/probe-paint.ts --json     # the receipt alone (after asking)
@@ -67,6 +78,13 @@ export function cellTests(): CellTest[] {
       bytes: `${bg24(br, bg_, bb)}${fg24(br, bg_, bb)}####${R}`,
     },
     {
+      id: "glyph-vanish",
+      ask: "are the two blocks IDENTICAL — no marks in the left one",
+      expect: "identical: a glyph painted in its own background colour is invisible",
+      means: "the badge's real assumption — if marks show, the text layer has its own alpha (an AA/blend path), and no bg=fg badge can ever be flat here",
+      bytes: `${bg24(br, bg_, bb)}${fg24(br, bg_, bb)}####${R}${bg24(br, bg_, bb)}      ${R}`,
+    },
+    {
       id: "bg-24bit",
       ask: "WHITE text on a BLUE block",
       expect: "blue block, white words",
@@ -75,15 +93,15 @@ export function cellTests(): CellTest[] {
     },
     {
       id: "bg-256",
-      ask: "WHITE text on a BLUE block (the 256-colour spelling)",
-      expect: "blue block, white words",
+      ask: "a solid block of SOME colour, with legible text on it (the 256-colour spelling)",
+      expect: "any solid block — this depth is the host's palette, so the colour is not the test",
       means: "256-colour cell backgrounds — if this works and 24-bit does not, the limit is bit depth",
       bytes: `${bg256(21)}${fg256(231)}  PAINT  ${R}`,
     },
     {
       id: "bg-16",
-      ask: "WHITE text on a RED block (the 16-colour spelling)",
-      expect: "red block, white words",
+      ask: "a solid block of SOME colour, with legible text on it (the 16-colour spelling)",
+      expect: "any solid block — same reason: the sixteen slots belong to the host",
       means: "16-colour cell backgrounds — if only this works, the host is in a legacy colour mode",
       bytes: `\x1b[41m\x1b[97m  PAINT  ${R}`,
     },

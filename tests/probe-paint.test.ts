@@ -67,3 +67,25 @@ describe("probe-paint — the receipt never launders silence", () => {
     expect(lines.join("\n")).toContain("composites");
   });
 });
+
+describe("probe-paint — the wording a receipt can and cannot trust", () => {
+  test("the 256/16 rows ask about placement, not the colour's identity", () => {
+    // Rex answered NO to both, and the row said "a BLUE block" — but those depths
+    // are the host's palette, which a theme may remap. "Not blue" is not "not
+    // painted", so the question had to stop naming a colour.
+    for (const id of ["bg-256", "bg-16"]) {
+      const t = cellTests().find((x) => x.id === id)!;
+      expect(t.ask).toContain("SOME colour");
+      expect(t.ask).not.toContain("BLUE");
+      expect(t.ask).not.toContain("RED");
+    }
+  });
+
+  test("glyph-vanish isolates the badge's real dependency: a same-colour glyph", () => {
+    const t = cellTests().find((x) => x.id === "glyph-vanish")!;
+    // Two blocks: one carrying a glyph, one empty, both on the same background.
+    expect(t.bytes.match(/\x1b\[48;2;153;204;255m/g)).toHaveLength(2);
+    expect(t.bytes).toContain("####");
+    expect(t.means).toContain("alpha");
+  });
+});
