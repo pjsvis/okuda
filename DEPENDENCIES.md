@@ -30,6 +30,7 @@ is a finding, not a gap in the table.
 | `rg` | 15.1.0 (macOS) · 15.2.0 (Linux) | Source for both `gloam` picker modes — file list, body shortlist, registry prefilter | 2026-10-22 | `search-smoke.sh`; `release.yml` installs it on the runner |
 | `pandoc` | 3.11 (macOS) · apt (runner) | Stage 1 of the cahier maths ladder — `scripts/cahier-math.ts:33` shells to it; absent, the ladder degrades to the glyph table | 2026-11-30 | `release.yml` installs it; `tests/cahier-math.test.ts` "a fraction becomes real MathML" asserts stage 1's answer — **this row was absent when the release gate first ran and 6 maths tests failed for want of the tool it never named** |
 | `fd` | 10.4.2 | ~~File finder — preferred by `gloam`~~ RETIRED from the launcher path (BRF-CONTENT-SHORTLIST) | 2026-08-27 | — (retired) |
+| `Rex` (terminal app) | 2026-12-30 | The host Gloam runs in on macOS — **paints 24-bit, 256 and 16 backgrounds; does not hide a glyph in its own colour** | 2026-12-30 | `just paint-probe` in the pane: `glyph-vanish` NO with all three depths ok and `composite` ok — so it is the text layer's alpha, not the paint and not the window |
 | `npm` | 11.19.1 (macOS) · 11.x on the runner (Node 24) | The publish path — `npm publish`, `npm view` (`PLY-PUBLISHING`) | 2026-11-25 | `release.yml` asserts the 11.5.1 floor **and exits 1 below it** — the assertion has not run: no tag has reached it |
 
 \* Self-reports as `mermaid-tui 0.1.0`, lives at `~/.local/bin/` — binary

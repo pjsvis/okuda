@@ -1278,8 +1278,20 @@ function handlers(ctx: Ctx): Record<string, (children: string, meta?: any) => st
       // the text (the content boundary = body's right margin). The chip is
       // the H1 unit — a fixed reference the LHS badge is measured against
       // (LHS encodes depth by growing; RHS references it by staying
-      // constant). Same visual language as the H1 LHS badge. bg=fg-on-glyph
-      // renders reliably (the badge proves it). Headers wrap at `width-2`:
+      // constant). Same visual language as the H1 LHS badge.
+      //
+      // **bg=fg-on-a-glyph is an assumption about compositing, not a paint.**
+      // It was written as "renders reliably (the badge proves it)" — which is
+      // circular, and measured wrong on 2026-12-30: `just paint-probe` in the Rex
+      // app answered glyph-vanish NO with all three background depths ok, so a
+      // glyph in its own colour does *not* vanish where the text layer carries its
+      // own alpha. There the badge reads as a blue bar with faint marks. Deliberate
+      // non-fix: a space would be immune, and would also spend a property every
+      // other host keeps — selecting a heading copies `## Heading`, because the
+      // glyph is in the stream. The badge keeps the marks on such a host rather
+      // than take the glyph out of everyone else's clipboard.
+      //
+      // Headers wrap at `width-2`:
       // one column reserved for the gap that keeps the text off the chip, one
       // for the chip itself. Every line (the bar form) bounds the reflow.
       //
