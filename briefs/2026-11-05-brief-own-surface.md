@@ -103,7 +103,9 @@ session-scoped ownership, the read-gate, the restore, a way to turn it off.
 ## Preconditions
 
 1. `just probe-osc --set` run **in a real pane**, once per terminal, reporting
-   `OWNED-ABLE`. The recipe is the script's own name, so there is one actuator
+   `OWNED-ABLE`. **One of the two required rows is in (Apple Terminal, 2026-12-29);
+the warrant is not yet met** — it asks for both, and a capability tier is the
+fallback, not the default. The recipe is the script's own name, so there is one actuator
    and no second spelling of it. `--json` makes a receipt pasteable; the read-only
    run (`just probe-osc`) is the first pass, because it cannot taint a pane.
 
@@ -115,15 +117,30 @@ pasteable form; the read-only run fills `Reply`, `--set` fills `Set` and
 
 | Terminal | Reply | Set | Restore | Verdict |
 | --- | --- | --- | --- | --- |
-| Apple Terminal (macOS) | ☐ | ☐ | ☐ | ☐ |
+| Apple Terminal (macOS) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
 | Ghostty under Herdr (Omarchy) | ☐ | ☐ | ☐ | ☐ |
 | tmux, either host | refused by design | — | — | inherit |
 | any further xterm-compatible | ☐ | ☐ | ☐ | ☐ |
 
-The Apple row is the one to run first, and the expectation is `NO REPLY` — it is
-the member of the family least likely to answer `OSC 10;?`. If it does refuse,
-the warrant converts from a single gate into a **capability tier** — own where
-answered, inherit where not — rather than being weakened to let a host through.
+**Measured 2026-12-29, Apple Terminal** — `xterm-256color · truecolor ·
+Apple_Terminal`, 120×30, `mux: null`. `OSC 11;?` answered in 1ms with
+`#212734` (`rgb:213d/2743/33e7`); `OSC 10;?` answered in 0ms with `#e6e6e6`
+(`rgb:e6ce/e6ce/e6ce`); `--set` took in 0ms and **restored exactly**. Full
+receipts: `docs/new/2026-12-29-probe-results.md`.
+
+◆ **The prior was wrong, and that is worth recording because it had a number.**
+This brief expected `NO REPLY` from Apple Terminal — "the member of the family
+least likely to answer" — and wrote that expectation down before the row was
+run. It answered in a millisecond and gave the pair back to the byte. A prior
+about a family is worth exactly what its worst member measures, so the Ghostty
+row inherits no confidence from this one, in either direction.
+
+**What the receipt proves, and what it does not.** `restored exactly` proves the
+host's own value survives a round trip — which is the whole safety model, and
+the thing that rules out the leak. It does **not** prove the pixels changed: the
+`set took` check re-reads the value, and a proxy that answers queries and
+honours sets would pass it too. The visual proof arrives free the first time
+Gloam owns the glass, and that is the Phase 2 test, not the probe's.
 2. A pty-free test seam, in the shape `tests/tui.test.ts` already uses: the
    lifecycle is a **pure function returning an ordered byte list**, and the loop
    writes it. `syncWrap` and `decodeKey` are the precedent — no spawn, no pty.
