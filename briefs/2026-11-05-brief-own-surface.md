@@ -122,7 +122,7 @@ pasteable form; the read-only run fills `Reply`, `--set` fills `Set` and
 | Ghostty under Herdr (Omarchy) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
 | Zed's terminal | ✓ 1ms / **4.6ms** | ✓ took 5ms | ✓ exact | **OWNED-ABLE** |
 | tmux, either host | refused by design | — | — | inherit |
-| a **light** ground, any host | ☐ | ☐ | ☐ | ☐ |
+| Apple Terminal, **light** (`#ffffff` / `#3a4851`) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
 
 **Measured 2026-12-29 on all three**, ground / ink as each host reported it:
 Apple Terminal `#212734` / `#e6e6e6` (`xterm-256color`, 120×30); Ghostty
@@ -158,11 +158,25 @@ purpose. (`badge-fg`'s 1.28 is a ratio against the wrong ground: it paints on
 `badge-bg`.) The prose ink itself reads 10.60, 9.67 and 8.49.
 
 The catastrophic case in this brief is a **light** ground — 16 of 21 roles under
-3:1, `state-todo` at 1.15:1 — and not one of the three receipts is light. So the
-case for tenancy is still unmeasured in the direction that matters, and the
-next probe is not a fourth dark terminal. Flip one host to light, run
-`just probe-osc --set`, and the light-card branch gets exercised instead of
-assumed.
+3:1, `state-todo` at 1.15:1 on flexoki-light — and the fourth receipt answered
+it: Apple Terminal in Light Mode, `#ffffff` ground with `#3a4851` ink, 204×58,
+`OWNED-ABLE`, set took and restored exactly.
+
+**Measured against that white, with both cards this repo already holds:**
+
+| Card on `#ffffff` | roles under 3:1 | worst row |
+| --- | --- | --- |
+| the dark card (`src/palettes/okuda.json`) | **16 of 22** | `state-todo` **1.30**, `code-text` 1.46, `link` 1.57 |
+| the derived light card (`scripts/lightcard.ts`) | **1 of 22** | `muted` 2.20 — the far register, by design |
+| the light card on its own paper (`#fffcf0`) | 1 of 22 | `muted` 2.14 |
+
+◆ **So the fix has two halves, and the risky one is not needed for the win.**
+Choosing the card from the read alone takes a light host from 16-of-22 broken to
+one deliberate exception — read-only, no set, no restore, no residue, and no
+multiplexer refusal to argue about. *Owning* the ground then buys the exact
+paper (`#fffcf0` instead of the host's `#ffffff`) and removes the compositing
+error term; it does not buy the legibility, which the card choice already
+bought.
 2. A pty-free test seam, in the shape `tests/tui.test.ts` already uses: the
    lifecycle is a **pure function returning an ordered byte list**, and the loop
    writes it. `syncWrap` and `decodeKey` are the precedent — no spawn, no pty.
@@ -178,12 +192,29 @@ main screen never shows a frame of our ground), the refusal cases (no read, a
 multiplexer marker, no tty), and that `surfacePlan` emits nothing at all when the
 verdict is `inherit`.
 
-**Phase 2 — the session.** `src/tui.ts` enters the pair immediately after the alt
-screen and leaves it in the documented exit order before `EXIT_ALT`; the launcher
-owns the session boundary and does **not** re-own per document
-(`src/launcher.ts:36-44` toggles the alt screen per document — the pair is not a
-document resource). Signals covered by the existing handler path; the `finally`
-in the probe is the pattern.
+**Phase 2a — the read, and the card it chooses.** A pure chooser: the measured
+ground's luminance in, `referencePair()` or the derived light card out, wired at
+entry in `src/tui.ts`. **Read-only**: no set, no restore, no residue, nothing to
+give back — so it needs no warrant beyond the probe's `QUERY OK` rows it already
+has, and it is the half that produces the 16-of-22 → 1-of-22 result above. The
+chooser is also the honest place to decide what a *proxied* read means: under a
+multiplexer the answer may be the pane's composited ground, which is the best
+information available for choosing a card even where it is not good enough for
+setting one.
+
+**Phase 2b — the session owns the ground.** `src/tui.ts` enters the pair
+immediately after the alt screen and leaves it in the documented exit order
+before `EXIT_ALT`; the launcher owns the session boundary and does **not**
+re-own per document (`src/launcher.ts:36-44` toggles the alt screen per
+document — the pair is not a document resource). Signals covered by the existing
+handler path; the `finally` in the probe is the pattern. This half carries the
+residue and the multiplexer refusal, and it is separable on purpose: if it is
+ever abandoned, 2a already stands on its own.
+
+◆ **`src/frame.ts:170` is the parameterisation this needs and does not have a
+caller for yet:** `resolveFrame(glass, ink)` takes the pair as arguments, so the
+chooser decides *which* glass and ink, and the frame does the rest. No second
+derivation, no per-host table.
 
 **Phase 3 — the switch, the receipt, the amendment.** `--no-own-surface` (and an
 env opt-out) for a principal whose terminal already holds the pair; one line on the
