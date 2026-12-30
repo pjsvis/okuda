@@ -129,12 +129,24 @@ export function paintReceipt(
     const mark = seen === "yes" ? "ok  " : seen === "no" ? "NO  " : "?   ";
     lines.push(`  ${mark} ${test.id.padEnd(11)} ${test.means}`);
   }
-  const firstBad = verdicts.find((v) => v.seen === "no" && !v.test.soft);
+  // **The verdict is a sentence about which capability failed, not a score.**
+  // Rex, 2026-12-30, made the difference visible: every background depth painted
+  // and the window did not composite, but a glyph in its own colour still showed —
+  // and the old one-line verdict called that host "NOT PAINTABLE", which its own
+  // rows contradicted. A summary that misreports the instruments under it is the
+  // failure this file exists to avoid.
+  const BACKGROUNDS = ["bg-24bit", "bg-256", "bg-16"];
+  const badBg = verdicts.find((v) => BACKGROUNDS.includes(v.test.id) && v.seen === "no");
+  const badBadge = verdicts.find((v) => (v.test.id === "badge-24bit" || v.test.id === "glyph-vanish") && v.seen === "no");
   const composite = verdicts.find((v) => v.test.soft && v.seen === "no");
+  const unknown = verdicts.some((v) => v.seen === "unknown");
   lines.push("");
-  if (firstBad) lines.push(`verdict: NOT PAINTABLE at ${firstBad.test.id} — the renderer's badges depend on it`);
-  else if (verdicts.every((v) => v.seen !== "unknown")) lines.push("verdict: PAINTABLE — the badge pattern, all three depths");
-  else lines.push("verdict: INCOMPLETE — an unanswered test is not a pass");
+  if (badBg) lines.push(`verdict: NOT PAINTABLE at ${badBg.test.id} — backgrounds themselves do not take here`);
+  else if (badBadge && verdicts.some((v) => BACKGROUNDS.includes(v.test.id) && v.seen === "yes"))
+    lines.push("verdict: PAINTS, but does not hide a glyph in its own colour — bg = fg badges show marks (text-layer alpha)");
+  else if (badBadge) lines.push(`verdict: badge pattern fails at ${badBadge.test.id}, and no background depth passed to compare against`);
+  else if (!unknown) lines.push("verdict: PAINTABLE — the badge pattern, all three depths");
+  if (unknown) lines.push("verdict: INCOMPLETE — an unanswered test is not a pass");
   if (composite) lines.push("note: the window composites — a 'solid' colour is not solid there (soft, not broken)");
   return lines;
 }

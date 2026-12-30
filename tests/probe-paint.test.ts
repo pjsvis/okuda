@@ -41,12 +41,17 @@ describe("probe-paint — the receipt never launders silence", () => {
     expect(lines.join("\n")).toContain("reported by the operator, not measured");
   });
 
-  test("a no on the badge stops the verdict there — and names the site", () => {
+  test("a no on the badge names the property, not the host's ability to paint", () => {
+    // This test asserted "NOT PAINTABLE at badge-24bit" until Rex's second receipt
+    // showed a host can paint every background depth and still show the glyph. The
+    // verdict now states the capability that failed; the old wording contradicted
+    // the rows printed above it.
     const lines = paintReceipt(HOST, [
       verdict("badge-24bit", "no"),
       { test: cellTests().find((t) => t.id === "bg-24bit")!, seen: "yes" },
-    ]);
-    expect(lines.join("\n")).toContain("NOT PAINTABLE at badge-24bit");
+    ]).join("\n");
+    expect(lines).toContain("does not hide a glyph in its own colour");
+    expect(lines).not.toContain("NOT PAINTABLE");
   });
 
   test("an unanswered test is INCOMPLETE, never a pass", () => {
@@ -87,5 +92,46 @@ describe("probe-paint — the wording a receipt can and cannot trust", () => {
     expect(t.bytes.match(/\x1b\[48;2;153;204;255m/g)).toHaveLength(2);
     expect(t.bytes).toContain("####");
     expect(t.means).toContain("alpha");
+  });
+});
+
+describe("probe-paint — the verdict must not contradict its own rows", () => {
+  const at = (id: string) => cellTests().find((t) => t.id === id)!;
+
+  test("Rex's second receipt: every depth paints, the glyph still shows", () => {
+    // Measured 2026-12-30. bg-24bit/256/16 all ok, composite ok, glyph-vanish NO.
+    // The old verdict called that "NOT PAINTABLE", which the rows above it deny.
+    const lines = paintReceipt(
+      HOST,
+      cellTests().map((t) => ({
+        test: t,
+        seen: (t.id === "badge-24bit" || t.id === "glyph-vanish" ? "no" : "yes") as "yes" | "no",
+      })),
+    ).join("\n");
+    expect(lines).toContain("PAINTS, but does not hide a glyph in its own colour");
+    expect(lines).not.toContain("NOT PAINTABLE");
+  });
+
+  test("a background that does not take is still called what it is", () => {
+    const lines = paintReceipt(
+      HOST,
+      cellTests().map((t) => ({ test: t, seen: (t.id === "bg-24bit" ? "no" : "yes") as "yes" | "no" })),
+    ).join("\n");
+    expect(lines).toContain("NOT PAINTABLE at bg-24bit");
+  });
+
+  test("badge failure with no depth passing is not blamed on the badge", () => {
+    const lines = paintReceipt(
+      HOST,
+      cellTests().map((t) => ({ test: t, seen: (t.id === "badge-24bit" ? "no" : "unknown") as "yes" | "no" | "unknown" })),
+    ).join("\n");
+    expect(lines).toContain("no background depth passed to compare against");
+    expect(lines).toContain("INCOMPLETE");
+  });
+
+  test("the shipped control still passes outright", () => {
+    expect(paintReceipt(HOST, cellTests().map((t) => ({ test: t, seen: "yes" as const }))).join("\n")).toContain(
+      "PAINTABLE — the badge pattern, all three depths",
+    );
   });
 });
