@@ -34,6 +34,8 @@
  * Usage:
  *   bun scripts/probe-paint.ts            # draw, ask, print the receipt
  *   bun scripts/probe-paint.ts --json     # the receipt alone (after asking)
+ *   bun scripts/probe-paint.ts --repro    # two printf lines for a bug report
+ *                                         # (works in a pipe: it is text, not a test)
  *
  * Read-only in the sense that matters: it writes no OSC default and no file. The
  * only state it touches is raw mode, restored on every path including a signal.
@@ -116,6 +118,29 @@ export function cellTests(): CellTest[] {
   ];
 }
 
+/** **The portable reproduction** — the same bytes the probe draws, in a form a
+ *  bug report can carry: two `printf` lines, no repo, no dependency, no prompt.
+ *
+ *  This exists because the probe is the wrong shape to send upstream: 213 lines,
+ *  an import, a tty gate and five questions to establish one fact. What a
+ *  maintainer needs is the two blocks and a sentence — and the bytes must be the
+ *  probe's own, or the reproduction drifts from the thing it reproduces. Pure, so
+ *  a test can hold it against `cellTests()`. */
+export function reproScript(tests: CellTest[] = cellTests()): string[] {
+  const vanish = tests.find((t) => t.id === "glyph-vanish")!;
+  const control = tests.find((t) => t.id === "bg-24bit")!;
+  // printf-safe: ESC becomes \033, and the bytes carry no quote, backslash or %.
+  const sh = (bytes: string): string => bytes.replace(/\x1b/g, "\\033");
+  return [
+    "# the badge pattern: fg = bg, so the glyphs should vanish into the bar",
+    "# the two blocks should look IDENTICAL",
+    `printf '${sh(vanish.bytes)}\\n'`,
+    "",
+    "# the control: a 24-bit background that DOES paint, with a contrasting glyph",
+    `printf '${sh(control.bytes)}\\n'`,
+  ];
+}
+
 /** The receipt: one line per test and a conclusion that names the first
  *  capability missing rather than a score. Pure — verdicts are the operator's. */
 export function paintReceipt(
@@ -170,6 +195,12 @@ async function ask(): Promise<"yes" | "no" | "unknown"> {
 
 if (import.meta.main) {
   const json = process.argv.includes("--json");
+  // **Before the tty gate**: a reproduction is text for a bug report, and the
+  // person assembling one is usually not standing in the failing pane.
+  if (process.argv.includes("--repro")) {
+    console.log(reproScript().join("\n"));
+    process.exit(0);
+  }
   if (!process.stdin.isTTY || !process.stdout.isTTY) {
     process.stderr.write(
       "probe-paint: not a tty — there is nothing to paint on.\n  Run this in the pane whose cells you want to see. A pipe has no pixels.\n",

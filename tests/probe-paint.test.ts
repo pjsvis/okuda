@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cellTests, paintReceipt } from "../scripts/probe-paint";
+import { cellTests, paintReceipt, reproScript } from "../scripts/probe-paint";
 
 /** ── The paint probe's bytes, and the receipt it can and cannot claim ──
  *
@@ -133,5 +133,31 @@ describe("probe-paint — the verdict must not contradict its own rows", () => {
     expect(paintReceipt(HOST, cellTests().map((t) => ({ test: t, seen: "yes" as const }))).join("\n")).toContain(
       "PAINTABLE — the badge pattern, all three depths",
     );
+  });
+});
+
+describe("probe-paint — the reproduction a report can carry", () => {
+  test("it is the probe's own bytes, not a hand-typed copy", () => {
+    const script = reproScript().join("\n");
+    const vanish = cellTests().find((t) => t.id === "glyph-vanish")!.bytes.replace(/\x1b/g, "\\033");
+    const control = cellTests().find((t) => t.id === "bg-24bit")!.bytes.replace(/\x1b/g, "\\033");
+    expect(script).toContain(vanish);
+    expect(script).toContain(control);
+  });
+
+  test("it is printf-safe: no quote, no backslash but the escapes, no format spec", () => {
+    for (const line of reproScript().filter((l) => l.startsWith("printf "))) {
+      const body = line.slice("printf '".length, -1);
+      expect(body).not.toContain("'");
+      expect(body).not.toContain("%");
+      // every backslash must begin an escape printf understands: \033 or \n
+      expect(body.replace(/\\033/g, "").replace(/\\n/g, "")).not.toContain("\\");
+    }
+  });
+
+  test("it carries the control, because a repro without one invites 'that's your terminal'", () => {
+    const script = reproScript().join("\n");
+    expect(script).toContain("the control");
+    expect(script).toContain("48;2;0;0;255");
   });
 });
