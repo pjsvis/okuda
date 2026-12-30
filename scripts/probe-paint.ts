@@ -83,7 +83,7 @@ export function cellTests(): CellTest[] {
       id: "glyph-vanish",
       ask: "are the two blocks IDENTICAL — no marks in the left one",
       expect: "identical: a glyph painted in its own background colour is invisible",
-      means: "the badge's real assumption — if marks show, the text layer has its own alpha (an AA/blend path), and no bg=fg badge can ever be flat here",
+      means: "the badge's real assumption — marks mean the host is rewriting the text colour (a contrast floor, e.g. Rex's `Improve text contrast`), and no bg=fg badge can be flat while it is on",
       bytes: `${bg24(br, bg_, bb)}${fg24(br, bg_, bb)}####${R}${bg24(br, bg_, bb)}      ${R}`,
     },
     {

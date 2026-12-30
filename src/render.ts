@@ -1284,8 +1284,13 @@ function handlers(ctx: Ctx): Record<string, (children: string, meta?: any) => st
       // It was written as "renders reliably (the badge proves it)" — which is
       // circular, and measured wrong on 2026-12-30: `just paint-probe` in the Rex
       // app answered glyph-vanish NO with all three background depths ok, so a
-      // glyph in its own colour does *not* vanish where the text layer carries its
-      // own alpha. There the badge reads as a blue bar with faint marks. Deliberate
+      // glyph in its own colour does *not* always vanish. The cause was found in
+      // Rex's own settings: **`Improve text contrast` rewrites the text colour**,
+      // and with it on the badge reads as a bar with marks; with
+      // `Force theme palette for text` off (the switch that gates it) the badge is
+      // flat again. So the assumption fails against a *contrast floor*, not against
+      // the terminal — the same lever this house has a letter out to Ghostty about.
+      // Deliberate
       // non-fix: a space would be immune, and would also spend a property every
       // other host keeps — selecting a heading copies `## Heading`, because the
       // glyph is in the stream. The badge keeps the marks on such a host rather

@@ -91,7 +91,12 @@ describe("probe-paint — the wording a receipt can and cannot trust", () => {
     // Two blocks: one carrying a glyph, one empty, both on the same background.
     expect(t.bytes.match(/\x1b\[48;2;153;204;255m/g)).toHaveLength(2);
     expect(t.bytes).toContain("####");
-    expect(t.means).toContain("alpha");
+    // The cause is a contrast floor rewriting the text colour — not an
+    // unavoidable property of the terminal. Rex's own settings settled it:
+    // `Improve text contrast` on made the marks, and the switch that gates it
+    // (Force theme palette for text) off made the badge flat again.
+    expect(t.means).toContain("contrast floor");
+    expect(t.means).toContain("Improve text contrast");
   });
 });
 
