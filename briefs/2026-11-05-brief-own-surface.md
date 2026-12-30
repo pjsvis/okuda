@@ -6,7 +6,8 @@ callsign: BRF-OWN-SURFACE
 # Brief: Own the glass for the session — the pair taken at entry and given back at exit
 
 **Date:** 2026-11-05
-**Status:** Ready
+**Status:** Ready — the warrant is met on three hosts (2026-12-29), so phases 2
+and 3 are next rather than in question; a light surface is still unmeasured
 
 ---
 
@@ -118,22 +119,29 @@ pasteable form; the read-only run fills `Reply`, `--set` fills `Set` and
 | Terminal | Reply | Set | Restore | Verdict |
 | --- | --- | --- | --- | --- |
 | Apple Terminal (macOS) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
-| Ghostty under Herdr (Omarchy) | ☐ | ☐ | ☐ | ☐ |
+| Ghostty under Herdr (Omarchy) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
+| Zed's terminal | ✓ 1ms / **4.6ms** | ✓ took 5ms | ✓ exact | **OWNED-ABLE** |
 | tmux, either host | refused by design | — | — | inherit |
-| any further xterm-compatible | ☐ | ☐ | ☐ | ☐ |
+| a **light** ground, any host | ☐ | ☐ | ☐ | ☐ |
 
-**Measured 2026-12-29, Apple Terminal** — `xterm-256color · truecolor ·
-Apple_Terminal`, 120×30, `mux: null`. `OSC 11;?` answered in 1ms with
-`#212734` (`rgb:213d/2743/33e7`); `OSC 10;?` answered in 0ms with `#e6e6e6`
-(`rgb:e6ce/e6ce/e6ce`); `--set` took in 0ms and **restored exactly**. Full
-receipts: `docs/new/2026-12-29-probe-results.md`.
+**Measured 2026-12-29 on all three**, ground / ink as each host reported it:
+Apple Terminal `#212734` / `#e6e6e6` (`xterm-256color`, 120×30); Ghostty
+`#221f1c` / `#d6cfc4` (`xterm-ghostty`, 129×30) — our own reference pair,
+already pinned; Zed `#32302f` / `#ebdbb2` (`xterm-256color`, 84×17). Every set
+took and every restore returned the host's own string. Full receipts:
+`docs/new/2026-12-29-probe-results.md`. **The warrant is met**, and the
+worst read is 4.6ms — Zed, whose terminal answers through the app — so the
+session's timeout can be 50ms and still hold a tenfold margin.
 
 ◆ **The prior was wrong, and that is worth recording because it had a number.**
 This brief expected `NO REPLY` from Apple Terminal — "the member of the family
 least likely to answer" — and wrote that expectation down before the row was
 run. It answered in a millisecond and gave the pair back to the byte. A prior
-about a family is worth exactly what its worst member measures, so the Ghostty
-row inherits no confidence from this one, in either direction.
+about a family is worth exactly what its worst member measures — and the two
+rows after it were then measured on their own, not inferred from it. Three
+answers do not make a law either: they make a reachable set of three, and
+everything outside it — mosh, `screen`, Windows Terminal, a host that proxies
+silently — is still unknown here.
 
 **What the receipt proves, and what it does not.** `restored exactly` proves the
 host's own value survives a round trip — which is the whole safety model, and
@@ -141,6 +149,20 @@ the thing that rules out the leak. It does **not** prove the pixels changed: the
 `set took` check re-reads the value, and a proxy that answers queries and
 honours sets would pass it too. The visual proof arrives free the first time
 Gloam owns the glass, and that is the Phase 2 test, not the probe's.
+
+◆ **And the three receipts prove capability, not value — every ground they
+measured is dark.** Ours is a dark-ground palette, so on all three the ranking
+survives: against `#221f1c`, `#212734` and `#32302f`, exactly one role falls
+under 3:1 — `muted` at 2.14, 1.95 and 1.71 — and `muted` is the far register on
+purpose. (`badge-fg`'s 1.28 is a ratio against the wrong ground: it paints on
+`badge-bg`.) The prose ink itself reads 10.60, 9.67 and 8.49.
+
+The catastrophic case in this brief is a **light** ground — 16 of 21 roles under
+3:1, `state-todo` at 1.15:1 — and not one of the three receipts is light. So the
+case for tenancy is still unmeasured in the direction that matters, and the
+next probe is not a fourth dark terminal. Flip one host to light, run
+`just probe-osc --set`, and the light-card branch gets exercised instead of
+assumed.
 2. A pty-free test seam, in the shape `tests/tui.test.ts` already uses: the
    lifecycle is a **pure function returning an ordered byte list**, and the loop
    writes it. `syncWrap` and `decodeKey` are the precedent — no spawn, no pty.
