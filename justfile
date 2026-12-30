@@ -816,3 +816,15 @@ lightcard *args:
 probe-osc *args:
     #!/usr/bin/env bash
     exec bun scripts/probe-osc.ts "$@"
+
+# Cell paint probe
+[group('build')]
+paint-probe *args:
+    #!/usr/bin/env bash
+    exec bun scripts/probe-paint.ts "$@"
+
+# Frame trace reader
+[group('build')]
+frames *args:
+    #!/usr/bin/env bash
+    exec bun scripts/frame-log.ts "$@"

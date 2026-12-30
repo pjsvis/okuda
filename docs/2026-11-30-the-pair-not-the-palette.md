@@ -103,6 +103,16 @@ how it stays true.
 3. **Make the claim falsifiable and daily.** The surface gate exists
    (`ADR-GATE-TWO-RENDERS-085`); what is missing is that nobody runs it on a
    Tuesday. A pair checked only at release is a palette you *believe*.
+4. **Compare with receipts, not with eyes.** Two panes are not a comparison
+   until they report the same facts: `OKUDA_FRAME_LOG` per pane, then
+   `just frames <a.log> <b.log>` — the `card` line names the palette and both
+   ratios, and a disagreement in card or geometry is printed before any
+   judgement about looks. When the question is about *pixels* rather than
+   defaults, `just paint-probe` draws known cells and asks the person looking,
+   because no terminal answers a query about what it drew. The defaults probe
+   (`just probe-osc`) and the paint probe are different instruments for the same
+   reason: a host can answer `OSC 11` in a millisecond and still drop a cell's
+   background.
 
 ## What this is not
 

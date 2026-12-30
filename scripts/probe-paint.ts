@@ -1,0 +1,183 @@
+#!/usr/bin/env bun
+/**
+ * probe-paint.ts — can this host PAINT a cell? The other half of `probe-osc`.
+ *
+ * `probe-osc` asks the host what its defaults are. It cannot tell you whether the
+ * host honours a colour *on a cell*, and the two capabilities are unrelated: a
+ * terminal may answer `OSC 11;?` in a millisecond and still drop a 24-bit
+ * background. That gap was found the hard way — the heading badge is
+ * `bg = fg = heading` on purpose (`src/render.ts:1272`, the LCARS tab), and on Rex
+ * the `#` showed through as a dark glyph while on Herdr it was blue on blue. The
+ * two panes were painting *the same bytes*; one host was not painting the cell.
+ *
+ * **There is no read-back for a pixel.** A terminal will tell you its defaults and
+ * then say nothing about what it drew, so this probe cannot measure — it draws a
+ * known thing and asks the person looking. That is a weaker instrument than
+ * `probe-osc` and it is labelled as such: the verdict in the receipt is
+ * *reported*, never measured.
+ *
+ * Each test is drawn alone, in a fixed place, with the expected appearance in
+ * words. One keystroke answers it: `y` as described, `n` as described but wrong,
+ * `s` for no answer (it counts as unknown, never as a pass).
+ *
+ * Usage:
+ *   bun scripts/probe-paint.ts            # draw, ask, print the receipt
+ *   bun scripts/probe-paint.ts --json     # the receipt alone (after asking)
+ *
+ * Read-only in the sense that matters: it writes no OSC default and no file. The
+ * only state it touches is raw mode, restored on every path including a signal.
+ */
+
+import { hostFacts } from "../src/surface-plan";
+
+/** One cell test: the bytes, what it should look like, and why it matters. */
+export interface CellTest {
+  id: string;
+  /** What to look at, in one line — the question the operator answers. */
+  ask: string;
+  /** What a host that paints correctly shows. */
+  expect: string;
+  /** What a failure means for this renderer. */
+  means: string;
+  /** The bytes. Pure — no environment, no clock. */
+  bytes: string;
+  /** A test whose failure is *not* a defect of the host but a fact about its
+   *  environment (compositing), so the receipt does not call it broken. */
+  soft?: boolean;
+}
+
+const R = "\x1b[0m";
+const fg24 = (r: number, g: number, b: number): string => `\x1b[38;2;${r};${g};${b}m`;
+const bg24 = (r: number, g: number, b: number): string => `\x1b[48;2;${r};${g};${b}m`;
+const fg256 = (n: number): string => `\x1b[38;5;${n}m`;
+const bg256 = (n: number): string => `\x1b[48;5;${n}m`;
+
+/** The tests, in the order a diagnosis wants them: the exact pattern this
+ *  renderer depends on first, then the bit-depth controls that name the limit,
+ *  then the compositing question. Pure. */
+export function cellTests(): CellTest[] {
+  const blue = "#99ccff";
+  const [br, bg_, bb] = [0x99, 0xcc, 0xff];
+  return [
+    {
+      id: "badge-24bit",
+      ask: "a solid blue bar, no visible # marks inside it",
+      expect: "solid — bg and fg identical, the glyph disappears",
+      means: "the heading badge paints (this is the pattern src/render.ts:1272 emits)",
+      bytes: `${bg24(br, bg_, bb)}${fg24(br, bg_, bb)}####${R}`,
+    },
+    {
+      id: "bg-24bit",
+      ask: "WHITE text on a BLUE block",
+      expect: "blue block, white words",
+      means: "24-bit cell backgrounds — the drop that turns a badge into a dark glyph",
+      bytes: `${bg24(0, 0, 255)}${fg24(255, 255, 255)}  PAINT  ${R}`,
+    },
+    {
+      id: "bg-256",
+      ask: "WHITE text on a BLUE block (the 256-colour spelling)",
+      expect: "blue block, white words",
+      means: "256-colour cell backgrounds — if this works and 24-bit does not, the limit is bit depth",
+      bytes: `${bg256(21)}${fg256(231)}  PAINT  ${R}`,
+    },
+    {
+      id: "bg-16",
+      ask: "WHITE text on a RED block (the 16-colour spelling)",
+      expect: "red block, white words",
+      means: "16-colour cell backgrounds — if only this works, the host is in a legacy colour mode",
+      bytes: `\x1b[41m\x1b[97m  PAINT  ${R}`,
+    },
+    {
+      id: "composite",
+      ask: "does block A match block B, or block C?",
+      expect: "A (#010203) matches B; C is the same colour at 50% over white",
+      means: "a compositing window (background-opacity) moves every 'solid' colour — soft, not broken",
+      soft: true,
+      bytes: `${bg24(1, 2, 3)}  A  ${R}   ${bg24(1, 2, 3)}  B  ${R}   ${bg24(0x81, 0x82, 0x83)}  C  ${R}`,
+    },
+  ];
+}
+
+/** The receipt: one line per test and a conclusion that names the first
+ *  capability missing rather than a score. Pure — verdicts are the operator's. */
+export function paintReceipt(
+  host: Record<string, string | undefined>,
+  verdicts: { test: CellTest; seen: "yes" | "no" | "unknown" }[],
+): string[] {
+  const lines: string[] = [];
+  lines.push(`paint probe — ${host.TERM ?? "?"} · ${host.COLORTERM ?? "no COLORTERM"} · ${host.TERM_PROGRAM ?? "?"}`);
+  lines.push("  reported by the operator, not measured — a terminal answers queries and says nothing about its pixels");
+  for (const { test, seen } of verdicts) {
+    const mark = seen === "yes" ? "ok  " : seen === "no" ? "NO  " : "?   ";
+    lines.push(`  ${mark} ${test.id.padEnd(11)} ${test.means}`);
+  }
+  const firstBad = verdicts.find((v) => v.seen === "no" && !v.test.soft);
+  const composite = verdicts.find((v) => v.test.soft && v.seen === "no");
+  lines.push("");
+  if (firstBad) lines.push(`verdict: NOT PAINTABLE at ${firstBad.test.id} — the renderer's badges depend on it`);
+  else if (verdicts.every((v) => v.seen !== "unknown")) lines.push("verdict: PAINTABLE — the badge pattern, all three depths");
+  else lines.push("verdict: INCOMPLETE — an unanswered test is not a pass");
+  if (composite) lines.push("note: the window composites — a 'solid' colour is not solid there (soft, not broken)");
+  return lines;
+}
+
+/** One keystroke. Owes the terminal raw mode back on every path. */
+async function ask(): Promise<"yes" | "no" | "unknown"> {
+  process.stdin.setRawMode?.(true);
+  process.stdin.resume();
+  const answer = await new Promise<string>((resolve) => {
+    const on = (d: Uint8Array | string): void => {
+      process.stdin.off("data", on);
+      resolve(typeof d === "string" ? d : new TextDecoder().decode(d));
+    };
+    process.stdin.on("data", on);
+  });
+  process.stdin.setRawMode?.(false);
+  process.stdin.pause?.();
+  const ch = answer.toLowerCase()[0];
+  return ch === "y" ? "yes" : ch === "n" ? "no" : "unknown";
+}
+
+if (import.meta.main) {
+  const json = process.argv.includes("--json");
+  if (!process.stdin.isTTY || !process.stdout.isTTY) {
+    process.stderr.write(
+      "probe-paint: not a tty — there is nothing to paint on.\n  Run this in the pane whose cells you want to see. A pipe has no pixels.\n",
+    );
+    process.exit(2);
+  }
+
+  const restore = (): void => {
+    process.stdin.setRawMode?.(false);
+    process.stdout.write(`${R}\x1b[?25h\n`);
+  };
+  process.once("SIGINT", () => {
+    restore();
+    process.exit(130);
+  });
+  process.once("SIGTERM", () => {
+    restore();
+    process.exit(130);
+  });
+
+  const verdicts: { test: CellTest; seen: "yes" | "no" | "unknown" }[] = [];
+  process.stdout.write("\x1b[?25l");
+  try {
+    for (const test of cellTests()) {
+      process.stdout.write(`\n\n  ${test.bytes}\n\n`);
+      process.stdout.write(`  ${test.id}: ${test.ask}\n`);
+      process.stdout.write(`  expected: ${test.expect}\n`);
+      process.stdout.write("  [y] as described   [n] not as described   [s] no answer  ");
+      const seen = await ask();
+      verdicts.push({ test, seen });
+      process.stdout.write(`\n  → ${seen}\n`);
+    }
+  } finally {
+    restore();
+  }
+
+  const lines = paintReceipt(hostFacts() as Record<string, string | undefined>, verdicts);
+  if (json) console.log(JSON.stringify({ host: hostFacts(), verdicts: verdicts.map((v) => ({ id: v.test.id, seen: v.seen })), receipt: lines }, null, 2));
+  else console.log(`\n${lines.join("\n")}\n`);
+  process.exit(0);
+}
