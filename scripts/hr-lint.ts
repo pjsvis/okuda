@@ -110,6 +110,22 @@ function baseRef(): string {
   return "HEAD";
 }
 
+/** **A move is not a disturbance**, so a rename must not read as an addition:
+ *  `git show <base>:<new path>` fails for a moved document and its "before" would
+ *  be 0, turning a settled brief's one grandfathered rule into a new one. Measured
+ *  2026-12-30, the day a brief was archived and the ratchet fired on a line nobody
+ *  had written. Follow `-M`'s rename pairs and measure the document it used to be. */
+function renamesFrom(base: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const r = git(["diff", "--name-status", "-M", base]);
+  if (!r.ok) return out;
+  for (const line of r.out.split("\n")) {
+    const [status, from, to] = line.split("\t");
+    if (status?.startsWith("R") && from && to) out.set(to, from);
+  }
+  return out;
+}
+
 if (import.meta.main) {
   const gate = process.argv.includes("--gate");
   const base = baseRef();
@@ -125,11 +141,12 @@ if (import.meta.main) {
     for (const f of r.out.split("\n")) if (f.trim()) files.add(f.trim());
   }
 
+  const moved = renamesFrom(base);
   const verdicts: Verdict[] = [];
   for (const path of [...files].sort()) {
     if (!path.endsWith(".md")) continue;
     if (isDelimiterFile(path)) continue;
-    const atBase = git(["show", `${base}:${path}`]);
+    const atBase = git(["show", `${base}:${moved.get(path) ?? path}`]);
     const before = atBase.ok ? hrLines(atBase.out).length : 0;
     const full = join(ROOT, path);
     const after = existsSync(full) ? hrLines(readFileSync(full, "utf8")).length : 0;

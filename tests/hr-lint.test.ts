@@ -52,3 +52,16 @@ describe("hr-lint — the ratchet", () => {
     expect(DELIMITER_FILES.length).toBeGreaterThan(2);
   });
 });
+
+describe("hr-lint — a move is not a disturbance", () => {
+  // The ratchet measures *increase*, so a document that changed address must be
+  // measured against the document it used to be. Measured 2026-12-30: archiving a
+  // settled brief reported its one grandfathered rule as new, because
+  // `git show <base>:<new path>` has nothing to answer with.
+  test("the increase test is about the count, not the path", () => {
+    const moved = { path: ".archive/briefs/x.md", before: 1, after: 1 };
+    expect(increases([moved])).toEqual([]);
+    // …and the gate still fires when the count really rose after the move.
+    expect(increases([{ path: ".archive/briefs/x.md", before: 1, after: 2 }])).toHaveLength(1);
+  });
+});

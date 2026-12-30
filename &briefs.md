@@ -2,7 +2,7 @@
 
 <!-- decide:begin (derived — do not hand-edit) -->
 
-**22 live · 161 archived · 32 tabled** — 0 to move · 0 disagreeing · 0 phantom · 1 editorial · 5 silent · 10 ticketed. *Converged: nothing to reconcile, only decisions left.*
+**21 live · 162 archived · 32 tabled** — 0 to move · 0 disagreeing · 0 phantom · 1 editorial · 5 silent · 9 ticketed. *Converged: nothing to reconcile, only decisions left.*
 
 *Derived by `scripts/brief-queue.ts --write`; do not hand-edit. Regenerate: `just decide`.*
 
@@ -39,7 +39,6 @@ this table is waiting on it.
 | BRF-PAIR-DELIVERED | -8d | The pair, delivered where it lands — the re-themer's own o |
 | BRF-FONT-COVERAGE | -9d | The codepoints we emit, against the fonts that must draw t |
 | BRF-CAHIER-BINARY | -10d | The cahier binary — the compositor, compiled and shipped |
-| BRF-OWN-SURFACE | -10d | Own the glass for the session — the pair taken at entry an |
 | BRF-PLATFORM-PACKAGES | -10d | The platform packages — the binaries ride npm under `@poly |
 
 

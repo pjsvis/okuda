@@ -9,6 +9,7 @@ import {
   surfaceCommand,
   surfacePlan,
   surfaceRefusal,
+  receipt,
   type Host,
 } from "../src/surface-plan";
 
@@ -115,5 +116,26 @@ describe("surface-plan — the wire vocabulary", () => {
     expect(setOsc(11, "#221f1c")).toBe(`${ESC}]11;#221f1c${ST}`);
     expect(multiplexer({})).toBeNull();
     expect(multiplexer({ HERDR_ENV: "1" })).toBe("herdr");
+  });
+});
+
+describe("surface-plan — the closing receipt", () => {
+  test("an owned session says what it took, and that it gave it back", () => {
+    const plan = surfacePlan(GOOD, PAIR);
+    expect(receipt(plan, PAIR)).toBe("glass owned #221f1c/#d6cfc4 · restored");
+  });
+
+  test("an inherited session says nothing — it changed nothing", () => {
+    expect(receipt(surfacePlan({ ...GOOD, TMUX: "1" }, PAIR), PAIR)).toBeNull();
+    expect(receipt(surfacePlan({ tty: true }, PAIR), PAIR)).toBeNull();
+  });
+
+  test("the receipt never claims a match it cannot have missed", () => {
+    // The plan refuses without both raw replies, so the give-back is always the
+    // host's own string: a "did not match" branch would be dead code wearing a
+    // state. Asserted as an absence, so the claim is visible where it is made.
+    const plan = surfacePlan(GOOD, PAIR);
+    expect(receipt(plan, PAIR)).not.toContain("MATCH");
+    expect(plan.leave.join("")).toBe(`${ESC}]10;${GOOD.reply!.fg}${ST}${ESC}]11;${GOOD.reply!.bg}${ST}`);
   });
 });

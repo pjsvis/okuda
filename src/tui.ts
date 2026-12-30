@@ -20,6 +20,7 @@ import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from 
 
 import { cardFor, isShippedPalette } from "./card";
 import { askPair, terminalPorts } from "./surface-read";
+import { hostFacts, receipt, surfacePlan, type SurfacePlan } from "./surface-plan";
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
 import { cahierArgs, resolveCahier } from "./cahier";
 import { headingSourceLine } from "./heading";
@@ -63,6 +64,13 @@ export interface TuiOptions {
   width: number;
   rows: number;
   palette?: Palette;
+  /** Take the glass for this instantiation (`--no-own-surface` says never).
+   *  The one act here that changes the terminal rather than the page, so it is
+   *  the one act with a switch. */
+  ownSurface?: boolean;
+  /** Print the closing receipt on the main screen. The launcher passes false:
+   *  it re-enters per document, and a receipt per pick is a wall. */
+  receipt?: boolean;
   /** The symbol repertoire (`BRF-SYMBOL-PLAIN`): chosen at the door, carried
    *  down. The TUI never infers it from the face — a mode is declared. */
   symbols?: "rich" | "plain";
@@ -1630,7 +1638,19 @@ export async function runTui(opts: TuiOptions): Promise<void> {
       process.stdin.removeListener("data", drain);
       process.stdin.setRawMode?.(false);
       process.stdin.pause?.();
-      process.stdout.write(SHOW_CURSOR + "\x1b[?1007l" + EXIT_ALT); // last byte
+      // **Give the glass back before the screen is left**, so the primary screen
+      // never shows a frame of our ground: fg, then bg, then the alt screen —
+      // the order `surfacePlan` emits and the probe verified on four hosts.
+      if (owned) process.stdout.write(owned.leave.join(""));
+      process.stdout.write(SHOW_CURSOR + "\x1b[?1007l" + EXIT_ALT); // last byte of the window
+      // The receipt lands on the MAIN screen, after the alt screen, in
+      // scrollback — where the eye already is and where the launcher's re-entry
+      // cannot repaint over it. Owned-and-restored is one line; an inherited
+      // glass says nothing, because it changed nothing.
+      if (opts.receipt !== false) {
+        const line = owned && ownedPair ? receipt(owned, ownedPair) : null;
+        if (line) process.stdout.write(`${line}\n`);
+      }
       resolveDone(); // the launcher resumes here — after the drain
     }, DRAIN_WINDOW_MS);
   };
@@ -1659,6 +1679,11 @@ export async function runTui(opts: TuiOptions): Promise<void> {
   // The window is one round trip (~1–5 ms on every host measured); a keystroke
   // typed inside it is swallowed by the ask, which is why it is not longer.
   let leftover = "";
+  /** The tenancy, when this instantiation took the glass. Null = inherited, and
+   *  an inherited session writes **no byte** for the pair — not even a read. */
+  let owned: SurfacePlan | null = null;
+  let ownedPair: { bg: string; fg: string } | null = null;
+
   if (!process.env.OKUDA_SURFACE_INHERIT && (opts.palette === undefined || isShippedPalette(opts.palette))) {
     const asked = await askPair(terminalPorts(process.stdin, process.stdout));
     const card = asked.bgHex ? cardFor(asked.bgHex) : null;
@@ -1669,7 +1694,21 @@ export async function runTui(opts: TuiOptions): Promise<void> {
     frameTrace(`card ${card ? card.name : "unasked"} — ${card?.why ?? "no reply, the shipped card"}`);
     // A keystroke that arrived in the same read as the answers is not the ask's
     // to keep: replay it into the key loop rather than dropping it.
-    if (asked?.leftover) leftover = asked.leftover;
+    if (asked.leftover) leftover = asked.leftover;
+
+    // **The owning half.** Take the pair the card names, with the reply that
+    // says how to give it back — and refuse unless the plan is `own`, which is
+    // where the multiplexer refusal and the half-answer refusal live. The pair
+    // is the *card's*, not the host's: taking the host's own pair would be
+    // inheriting with extra steps (`briefs/2026-11-05-brief-own-surface.md`).
+    if (card && asked.reply && opts.ownSurface !== false) {
+      const turn = surfacePlan({ ...hostFacts(), tty: true, reply: asked.reply }, { bg: card.ground, fg: card.ink });
+      if (turn.command === "own") {
+        owned = turn;
+        ownedPair = { bg: card.ground, fg: card.ink };
+        process.stdout.write(turn.enter.join(""));
+      }
+    }
   }
 
   process.stdin.on("data", onKey);

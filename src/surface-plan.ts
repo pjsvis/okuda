@@ -161,6 +161,21 @@ export function surfaceRefusal(host: Host): string | null {
   return null;
 }
 
+/** **The closing receipt** — one line, for the main screen. Null when there is
+ *  nothing to say: an inherited glass is today's behaviour, and a receipt for it
+ *  would be noise on every launch.
+ *
+ *  There is no `RESTORE DID NOT MATCH` case, and that is a claim rather than an
+ *  omission: `surfacePlan` cannot be built without **both** raw replies
+ *  (`surfaceRefusal`), so the give-back is always the host's own string, and a
+ *  host that ignores a set has also ignored nothing of ours — it never moved.
+ *  A read-back on the exit path would buy a second stall for a case four probe
+ *  receipts already excluded, at the moment a reader is waiting for a prompt. */
+export function receipt(plan: SurfacePlan, pair: { bg: string; fg: string }): string | null {
+  if (plan.command === "inherit") return null;
+  return `glass owned ${pair.bg}/${pair.fg} · restored`;
+}
+
 /** `own` when the host may be taken and given back, `inherit` otherwise. */
 export function surfaceCommand(host: Host): Command {
   return surfaceRefusal(host) === null ? "own" : "inherit";

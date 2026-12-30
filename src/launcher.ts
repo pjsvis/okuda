@@ -487,6 +487,12 @@ export async function runLauncher(opts: { query?: string } = {}): Promise<void> 
         file: pick.file,
         width: terminalCols(80),
         rows: terminalRows(24),
+        // **The pair is owned per DOCUMENT, and the receipt is not printed here.**
+        // The launcher re-enters the alt screen per round, and the picker between
+        // rounds belongs to the host: a pair held across the loop would recolour
+        // fzf's ground, which is the one surface in this session we do not own.
+        // A receipt per pick would be a wall of one line.
+        receipt: false,
         silo: root?.badge,
         callsignFor,
         // Containment conjunct (BRF-ROOT-CONTAINMENT): existence is

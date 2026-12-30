@@ -11,7 +11,11 @@ date: 2026-10-28
 since 2026-08-26 and whose two briefs disagree with each other
 **Enforced by:** `tests/render.test.ts` — *body ink* — for the declaration point
 (the default emits no escape: okuda asserts no absolute ink). The closure of the
-family itself is `nothing — advice`, and that is said rather than implied.
+family itself is `nothing — advice`, and that is said rather than implied. The
+instantiation exception below is enforced by `tests/surface-plan.test.ts`
+(inherit emits no byte; the give-back is the host's own string, fg then bg) and
+by `OKUDA_SURFACE_INHERIT` / `--no-own-surface`, which return a session to this
+decision exactly.
 
 ## Context
 
@@ -184,3 +188,27 @@ true-but-adjacent diagnosis, one sentence from the principal, one measurement.
   for is a page-level dial.
 - Ghostty reference, `minimum-contrast` / `foreground` / `background` (read
   2026-10-28).
+
+## Annotated 2026-12-30 — the refusal is scoped, not withdrawn
+
+**This decision refused `OSC 10`/`OSC 11` for the *renderer*, and that refusal
+stands exactly as written.** It was written about `okuda <file>` writing into a
+stream: a mutation of the glass's defaults with no restore, whose residue outlives
+the process because **there is no instantiation to bound it**. A pipe has no
+end to hand the terminal back at.
+
+Gloam is the case that argument did not consider, because Gloam is an
+*instantiation*: alt screen, raw mode, cursor, signals and a documented exit order
+already claimed (`src/tui.ts:6-11`), and a moment — after the alt screen is left —
+at which the pair can be handed back byte-for-byte. The claim was measured before
+it was lifted: `just probe-osc --set` returned `OWNED-ABLE` on four hosts
+(Apple Terminal dark and light, Ghostty under Herdr, Zed's terminal), every set
+took and every restore returned the host's own string
+(`briefs/2026-11-05-brief-own-surface.md`). Nothing is owned where that did not
+hold: under a multiplexer, without a reply, or with `--no-own-surface`, the plan
+is `inherit` and the session emits **no byte at all**.
+
+So the boundary is now stated in terms of *what is bounded*: the glass may be
+taken by a program that can give it back at a known moment, and may never be
+taken by one that cannot. This is the same rule the seam does — a crossing that
+declares itself — applied to a resource rather than to a file.

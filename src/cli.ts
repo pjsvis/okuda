@@ -43,6 +43,10 @@ interface Args {
   watch: boolean;
   noColor: boolean;
   tui: boolean;
+  /** `--no-own-surface`: never take the glass, even when the ask answered.
+   *  The pair's tenancy is the one thing here that changes the terminal rather
+   *  than the page, so it gets a switch that says no. */
+  noOwnSurface: boolean;
   palette: string | null;
   /** `rich` (default) or `plain` — a declared repertoire, never inferred. */
   symbols: "rich" | "plain";
@@ -92,7 +96,7 @@ function readingWidth(declared: number | null): number {
 export function usageLine(asGloam: boolean): string {
   return asGloam
     ? "usage: gloam [<query words>] [-g <query>] [--entries <query>]\n       gloam <file>            (the launcher: search → read → loop)\n"
-    : "usage: okuda <file> [--watch] [--tui] [--no-color] [--palette <name>] [--pair #bg/#fg] [--width <cols>] [--no-references]\n       cat doc.md | okuda     (stdin, when it is not a TTY)\n";
+    : "usage: okuda <file> [--watch] [--tui] [--no-color] [--palette <name>] [--pair #bg/#fg] [--width <cols>] [--no-references] [--no-own-surface]\n       cat doc.md | okuda     (stdin, when it is not a TTY)\n";
 }
 
 /** The set-once declaration (`OKUDA_PAIR`), parsed exactly as the flag is.
@@ -111,7 +115,7 @@ export function declaredPair(spec: string | undefined): Pair | null {
 
 function parseArgs(argv: string[], asGloam: boolean): Args {
   const args: Args = {
-    file: null, watch: false, noColor: false, tui: false, palette: null,
+    file: null, watch: false, noColor: false, tui: false, noOwnSurface: false, palette: null,
     symbols: process.env.OKUDA_SYMBOLS === "plain" ? "plain" : "rich",
     grep: null, entries: null, width: null, noReferences: false,
     pair: declaredPair(process.env.OKUDA_PAIR), extra: [],
@@ -121,6 +125,7 @@ function parseArgs(argv: string[], asGloam: boolean): Args {
     if (a === "--watch" || a === "-w") args.watch = true;
     else if (a === "--no-color") args.noColor = true;
     else if (a === "--no-references") args.noReferences = true;
+    else if (a === "--no-own-surface") args.noOwnSurface = true;
     else if (a === "--tui" || a === "-t") args.tui = true;
     else if (a === "--width") {
       const raw = argv[++i] ?? "";
@@ -299,6 +304,7 @@ export async function main(opts: MainOptions = {}): Promise<void> {
       file: path,
       width: terminalCols(80),
       rows: terminalRows(24),
+      ownSurface: !args.noOwnSurface,
       silo: root?.badge,
       symbols: args.symbols,
       callsignFor: makeCallsignResolver(cwd),
@@ -420,6 +426,7 @@ export async function main(opts: MainOptions = {}): Promise<void> {
       file: args.file,
       width: terminalCols(80),
       rows: terminalRows(24),
+      ownSurface: !args.noOwnSurface,
       palette,
       symbols: args.symbols,
       // The TUI's fence: the silo root, handed down (BRF-ROOT-CONTAINMENT).

@@ -6,8 +6,7 @@ callsign: BRF-OWN-SURFACE
 # Brief: Own the glass for the session — the pair taken at entry and given back at exit
 
 **Date:** 2026-11-05
-**Status:** Ready — the warrant is met on three hosts (2026-12-29), so phases 2
-and 3 are next rather than in question; a light surface is still unmeasured
+**Status:** Done — phases 2a, 2b and 3 landed 2026-12-30; debrief `DBF-OWN-SURFACE`
 
 ---
 
@@ -223,7 +222,24 @@ a keystroke arrive in the same read, so the ask must say where its sequence ende
 silent one included. Without it the first run ate the `q` and the second hung on
 silence: a reader that swallows a keystroke is a hung session, not a slow one.
 
-**Phase 2b — the session owns the ground.** `src/tui.ts` enters the pair
+**Phase 2b — the session owns the ground.** ✓ **Landed 2026-12-30.** The pair
+is taken from `surfacePlan` right after the ask and given back in the drain,
+before `EXIT_ALT`; the receipt prints on the main screen after it. Verified
+through a pty by watching the byte stream: fg at 1914, bg at 1939, `?1049l` at
+1978 — both restores before the screen is left — with
+`glass owned #fffcf0/#3e3d37 · restored` after it, and **no pair byte at all**
+under `--no-own-surface`. The multiplexer refusal was exercised live: this very
+session runs inside Herdr, so the plan returned `inherit` until the pane
+variables were cleared for the harness.
+
+**One correction to the scope below.** The pair is owned per **document**, not
+per *session*: `src/launcher.ts` re-enters the alt screen per round, and the
+picker between rounds belongs to the host — a pair held across the loop would
+recolour fzf's ground, which is the one surface in this session we do not own.
+So the launcher passes `receipt: false` (a receipt per pick is a wall) and the
+non-recital of the pair is the same instantiation boundary the alt screen uses.
+
+`src/tui.ts` enters the pair
 immediately after the alt screen and leaves it in the documented exit order
 before `EXIT_ALT`; the launcher owns the session boundary and does **not**
 re-own per document (`src/launcher.ts:36-44` toggles the alt screen per
@@ -253,9 +269,17 @@ Three cases, and the line says which:
 
 | Case | Line |
 |---|---|
-| owned, restored | `glass owned #221f1c/#d6cfc4 · restored` |
-| owned, restore did not match | `glass owned #221f1c/#d6cfc4 · RESTORE DID NOT MATCH — paste: …` |
-| inherited (no reply, multiplexer, `--no-own-surface`) | `glass inherited (<reason>)` — debug channel only, as now |
+| owned, given back | `glass owned #221f1c/#d6cfc4 · restored` |
+| inherited (no reply, multiplexer, `--no-own-surface`) | nothing on the main screen; `glass inherited` on the debug channel only, as now |
+
+◆ **The `RESTORE DID NOT MATCH` case was removed, because the construction makes
+it unreachable.** `surfacePlan` refuses without **both** raw replies
+(`surfaceRefusal`), so the give-back is always the host's own string; a host that
+ignored a set never moved, and a host that moved can be given back. A read-back on
+the exit path would buy a second stall at the exact moment a reader is waiting for
+a prompt, for a case four receipts already excluded. The paste line stays in the
+brief as the *operator's* remedy for a hung session; the program does not print a
+state it cannot reach.
 
 The correction is two sequences, and the whole point is that they are the *undo*
 of an act we deliberately did not take: the plan sets `OSC 10`/`OSC 11` and
