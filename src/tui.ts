@@ -31,7 +31,7 @@ import { loadPalette, type Palette } from "./palette";
 import { isWholeFileFence, MIN_RENDER_WIDTH, RE_CITED_PATH, renderDocument, wrapWholeFile, regionsForFile } from "./render";
 import { isWithinRoot } from "./root";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { appendFileSync, existsSync } from "node:fs";
+import { appendFileSync, existsSync, statSync } from "node:fs";
 import { displayWidth, elideToWidth, padStartDisplay, terminalCols, terminalRows } from "./width";
 
 /** The frame trace — one line per resize, render and paint, appended to the file
@@ -49,8 +49,32 @@ import { displayWidth, elideToWidth, padStartDisplay, terminalCols, terminalRows
  *  narrowing must be adopted immediately (a frame wider than the pane wraps),
  *  widening may be adopted lazily (a frame narrower than the pane merely has a
  *  margin). Nothing here is inferred from the glass. */
+/** Where this process's trace goes, or null. **A directory is the ergonomic
+ *  form**: two panes dogfooded side by side used to need two invented paths typed
+ *  at two launches, and the comparison is *between hosts* — so the file is named
+ *  by the host, which is the fact a reader is comparing. A plain file path keeps
+ *  working: one pane, one known name. Resolved once per process, not per line. */
+let tracePath: string | null | undefined;
+const resolveTracePath = (): string | null => {
+  if (tracePath !== undefined) return tracePath;
+  const configured = process.env.OKUDA_FRAME_LOG;
+  if (!configured) return (tracePath = null);
+  try {
+    // A directory (or a path with a trailing separator) collects one file per
+    // run, named for the host that produced it.
+    const isDir = configured.endsWith("/") || statSync(configured).isDirectory();
+    if (isDir) {
+      const program = (process.env.TERM_PROGRAM || "unknown").replace(/[^a-z0-9.-]/gi, "-").toLowerCase();
+      return (tracePath = join(configured, `${program}-${process.pid}.log`));
+    }
+  } catch {
+    // Not a directory and not readable: fall through and treat it as a file.
+  }
+  return (tracePath = configured);
+};
+
 export const frameTrace = (line: string): void => {
-  const path = process.env.OKUDA_FRAME_LOG;
+  const path = resolveTracePath();
   if (!path) return;
   try {
     appendFileSync(path, `${new Date().toISOString()} ${line}\n`);

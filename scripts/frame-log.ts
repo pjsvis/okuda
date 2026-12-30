@@ -14,16 +14,22 @@
  * geometry. That question is answerable from the log and was not being asked, so
  * this reads it and says so.
  *
- * Usage:
- *   OKUDA_FRAME_LOG=/tmp/rex.log gloam docs/x.md       # in one pane
- *   OKUDA_FRAME_LOG=/tmp/herdr.log gloam docs/x.md     # in the other
- *   bun scripts/frame-log.ts /tmp/rex.log /tmp/herdr.log
+ * Usage — the short form, which is the point:
+ *
+ *   OKUDA_FRAME_LOG=/tmp/okuda-frames gloam docs/x.md    # in each pane
+ *   just frames                                          # no arguments
+ *
+ * A *directory* makes the TUI write `<term_program>-<pid>.log` into it, so the
+ * filename names the host being compared. With no arguments this reads that
+ * directory and takes the newest trace from each distinct host; explicit paths
+ * still work when there is one trace and one known name.
  *
  * One row per log; with two or more, the differences that would invalidate a
  * visual comparison are named. `--json` prints the readings instead of the table.
  */
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
 
 /** What one session's trace says. Absent fields are absent honestly: a log that
  *  never recorded a card line did not choose a card, and saying so is the point. */
@@ -90,6 +96,32 @@ export function disagreements(a: Reading, b: Reading): string[] {
   return out;
 }
 
+/** Where a directoryless run looks: `OKUDA_FRAME_LOG` when it is a directory,
+ *  else this. **A literal path, not `os.tmpdir()`** — the panes were launched with
+ *  a directory the operator typed, and a default that resolves somewhere else
+ *  (`/var/folders/…` on macOS) makes the no-argument form look in a directory
+ *  nobody wrote to. Measured 2026-12-30: two panes into `/tmp/okuda-frames`, and
+ *  `just frames` reported no traces. The copy-pasteable hint and the default must
+ *  be the same string. */
+export const DEFAULT_TRACE_DIR = "/tmp/okuda-frames";
+
+/** **The newest trace per host.** Two panes are compared by *which host* said
+ *  what, so the key is the host in the filename — a directory accumulates runs,
+ *  and the interesting pair is the latest of each, not the latest two (which
+ *  would be one host twice if it was restarted). Pure: entries in, chosen out. */
+export function chooseLogs(entries: { path: string; program: string; mtimeMs: number }[], limit = 2): string[] {
+  const newest = new Map<string, { path: string; mtimeMs: number }>();
+  for (const e of entries) {
+    const held = newest.get(e.program);
+    if (!held || e.mtimeMs > held.mtimeMs) newest.set(e.program, { path: e.path, mtimeMs: e.mtimeMs });
+  }
+  return [...newest.values()]
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)
+    .slice(0, limit)
+    .map((e) => e.path)
+    .reverse(); // oldest first, so the comparison reads left to right in wall time
+}
+
 function table(readings: Reading[]): string {
   return readings
     .map((r) => {
@@ -103,10 +135,31 @@ function table(readings: Reading[]): string {
 if (import.meta.main) {
   const argv = process.argv.slice(2);
   const json = argv.includes("--json");
-  const files = argv.filter((a) => !a.startsWith("--"));
+  const given = argv.filter((a) => !a.startsWith("--"));
+  const configured = process.env.OKUDA_FRAME_LOG;
+  const dir =
+    configured && existsSync(configured) && statSync(configured).isDirectory() ? configured : DEFAULT_TRACE_DIR;
+  let files = given;
   if (files.length === 0) {
-    process.stderr.write("usage: bun scripts/frame-log.ts <log> [<log> …] [--json]\n       (OKUDA_FRAME_LOG=/tmp/x.log gloam <doc> in each pane)\n");
-    process.exit(2);
+    if (!existsSync(dir)) {
+      process.stderr.write(
+        `frame-log: no traces in ${dir}\n` +
+          "  Set OKUDA_FRAME_LOG to a directory and launch in each pane:\n" +
+          `    OKUDA_FRAME_LOG=${dir} gloam <doc>\n`,
+      );
+      process.exit(2);
+    }
+    const entries = readdirSync(dir)
+      .filter((n) => n.endsWith(".log"))
+      .map((n) => {
+        const path = join(dir, n);
+        return { path, program: n.replace(/-\d+\.log$/, ""), mtimeMs: statSync(path).mtimeMs };
+      });
+    files = chooseLogs(entries);
+    if (files.length === 0) {
+      process.stderr.write(`frame-log: ${dir} holds no .log files — launch a pane with OKUDA_FRAME_LOG set to it.\n`);
+      process.exit(2);
+    }
   }
   const readings: Reading[] = files.map((f) => {
     if (!existsSync(f)) {

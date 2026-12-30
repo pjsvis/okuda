@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { disagreements, parseLog, type Reading } from "../scripts/frame-log";
+import { DEFAULT_TRACE_DIR, chooseLogs, disagreements, parseLog, type Reading } from "../scripts/frame-log";
 
 /** ── The frame trace, read back ──
  *
@@ -59,5 +59,27 @@ describe("frame-log — the differences that invalidate a visual comparison", ()
   test("a launch that never painted is not a rendering", () => {
     const d = disagreements(parseLog(LIGHT, "a"), same({ paints: 0 }));
     expect(d.join(" ")).toContain("no paint");
+  });
+});
+
+describe("frame-log — the no-argument form", () => {
+  const e = (program: string, n: number, mtimeMs: number) => ({ path: `/tmp/${program}-${n}.log`, program, mtimeMs });
+
+  test("the newest trace per HOST, not the newest two traces", () => {
+    // A restarted pane leaves two files for one host; the interesting pair is the
+    // latest of each, and taking the latest two would compare a host with itself.
+    const chosen = chooseLogs([e("rex", 1, 100), e("rex", 2, 300), e("herdr", 1, 200)]);
+    expect(chosen).toEqual(["/tmp/herdr-1.log", "/tmp/rex-2.log"]);
+  });
+
+  test("one host, one file: it still reads rather than refusing", () => {
+    expect(chooseLogs([e("ghostty", 9, 50)])).toEqual(["/tmp/ghostty-9.log"]);
+  });
+
+  test("the default directory is the literal the hint prints", () => {
+    // Measured 2026-12-30: `os.tmpdir()` is /var/folders/… on macOS, so a reader
+    // defaulting there looked somewhere no pane had written. The hint and the
+    // default have to be the same string or the no-argument form is a dead end.
+    expect(DEFAULT_TRACE_DIR).toBe("/tmp/okuda-frames");
   });
 });

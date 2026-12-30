@@ -104,10 +104,18 @@ how it stays true.
    (`ADR-GATE-TWO-RENDERS-085`); what is missing is that nobody runs it on a
    Tuesday. A pair checked only at release is a palette you *believe*.
 4. **Compare with receipts, not with eyes.** Two panes are not a comparison
-   until they report the same facts: `OKUDA_FRAME_LOG` per pane, then
-   `just frames <a.log> <b.log>` — the `card` line names the palette and both
-   ratios, and a disagreement in card or geometry is printed before any
-   judgement about looks. When the question is about *pixels* rather than
+   until they report the same facts:
+
+   ```sh
+   OKUDA_FRAME_LOG=/tmp/okuda-frames gloam doc.md   # in each pane
+   just frames                                      # no arguments
+   ```
+
+   The directory collects one file per run, named for the host that produced it,
+   and the reader takes the newest trace from each host — so the second command
+   needs nothing typed at all. The `card` line names the palette and both ratios,
+   and a disagreement in card or geometry is printed before any judgement about
+   looks. When the question is about *pixels* rather than
    defaults, `just paint-probe` draws known cells and asks the person looking,
    because no terminal answers a query about what it drew. The defaults probe
    (`just probe-osc`) and the paint probe are different instruments for the same
