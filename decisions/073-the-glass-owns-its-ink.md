@@ -202,7 +202,7 @@ Gloam is the case that argument did not consider, because Gloam is an
 already claimed (`src/tui.ts:6-11`), and a moment — after the alt screen is left —
 at which the pair can be handed back byte-for-byte. The claim was measured before
 it was lifted: `just probe-osc --set` returned `OWNED-ABLE` on four hosts
-(Apple Terminal dark and light, Ghostty under Herdr, Zed's terminal), every set
+(Apple Terminal dark and light, Ghostty standalone, Zed's terminal), every set
 took and every restore returned the host's own string
 (`briefs/2026-11-05-brief-own-surface.md`). Nothing is owned where that did not
 hold: under a multiplexer, without a reply, or with `--no-own-surface`, the plan

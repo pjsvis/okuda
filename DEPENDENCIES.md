@@ -231,7 +231,15 @@ Alacritty; Ghostty reports the real winsize and is unaffected. The naive
 `process.stdout.columns || 80` idiom catches `undefined` but **not** `0`, so
 the compiled binary silently regresses to 80 columns on the affected
 terminals — okuda behaving like Glow, the exact behaviour the origin doc
-exists to abolish. Confirmed by a published polyfill (`critique@0.1.140`,
+exists to abolish.
+
+**Ghostty's `window-padding-y` insets the viewport, and the process cannot see
+it.** Set to 18px, a full-bleed TUI shows two blank lines at the top that look
+exactly like a layout defect; set to 0 they vanish (measured 2026-12-30 by the
+operator, on `window-padding-x` too). The rows the process is told it has are the
+rows it paints, so this is not a bug in either party — it is a reason the
+geometry reading in a frame trace (`paint cols=… rows=…`) is the only fact about
+the glass a program can hold, and the padding lives outside it. Confirmed by a published polyfill (`critique@0.1.140`,
 `patch-terminal-dimensions.ts`) and Bun issue #23224 (TTY winsize reporting
 is historically buggy across terminals).
 

@@ -118,7 +118,7 @@ pasteable form; the read-only run fills `Reply`, `--set` fills `Set` and
 | Terminal | Reply | Set | Restore | Verdict |
 | --- | --- | --- | --- | --- |
 | Apple Terminal (macOS) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
-| Ghostty under Herdr (Omarchy) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
+| Ghostty (Omarchy box, standalone — the receipt's `mux` is null) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |
 | Zed's terminal | ✓ 1ms / **4.6ms** | ✓ took 5ms | ✓ exact | **OWNED-ABLE** |
 | tmux, either host | refused by design | — | — | inherit |
 | Apple Terminal, **light** (`#ffffff` / `#3a4851`) | ✓ 1ms / 0ms | ✓ took | ✓ exact | **OWNED-ABLE** |

@@ -14,7 +14,7 @@ briefs: [BRF-OWN-SURFACE]
 
 - **The warrant was met before a line of the feature was written.** `just probe-osc
   --set` returned `OWNED-ABLE` on four hosts — Apple Terminal dark (`#212734` /
-  `#e6e6e6`), Apple Terminal light (`#ffffff` / `#3a4851`), Ghostty under Herdr
+  `#e6e6e6`), Apple Terminal light (`#ffffff` / `#3a4851`), Ghostty standalone
   (`#221f1c` / `#d6cfc4`), Zed's terminal (`#32302f` / `#ebdbb2`) — every set took,
   every restore returned the host's own string, worst read 4.6 ms. Receipts:
   `docs/new/2026-12-29-probe-results.md`, summarised in the brief.

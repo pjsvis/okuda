@@ -115,7 +115,13 @@ how it stays true.
    and the reader takes the newest trace from each host — so the second command
    needs nothing typed at all. The `card` line names the palette and both ratios,
    and a disagreement in card or geometry is printed before any judgement about
-   looks. When the question is about *pixels* rather than
+   looks. **When the geometry agrees and the look still differs, the cause is
+   outside the process**: the host's padding, its opacity, its contrast floor, its
+   font. Three of this tree's "the host looks different" reports in two days
+   resolved that way — a `window-padding-y` of 18, a contrast setting, and an
+   agent session that was itself running inside a pane host.
+
+   When the question is about *pixels* rather than
    defaults, `just paint-probe` draws known cells and asks the person looking,
    because no terminal answers a query about what it drew. The defaults probe
    (`just probe-osc`) and the paint probe are different instruments for the same
