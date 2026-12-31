@@ -121,6 +121,17 @@ how it stays true.
    resolved that way — a `window-padding-y` of 18, a contrast setting, and an
    agent session that was itself running inside a pane host.
 
+   **A side-by-side carries only the questions its font sizes allow.** At
+   different sizes the comparison stays sound for *categorical* judgements —
+   does the glyph vanish, does the pad show, does the cell paint — because a
+   12-point mark and a 16-point mark answer yes or no identically. It stays sound
+   for *geometric* judgements once both panes report the same `cols`×`rows`
+   (resize until the frame trace agrees: controlled, not removed). It is not
+   sound for *perceptual* ones at all — two sizes are two contrast regimes, and
+   the metric that governs them takes size and weight as inputs. That last class
+   is where measurement replaces the eyeball, and it is the class this document
+   is about.
+
    When the question is about *pixels* rather than
    defaults, `just paint-probe` draws known cells and asks the person looking,
    because no terminal answers a query about what it drew. The defaults probe
