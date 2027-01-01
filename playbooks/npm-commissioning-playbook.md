@@ -45,7 +45,7 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
-| this machine's login | ✗ **measured 2027-01-01: no working credential.** CLI `npm dist-tag rm` → `E401` (token invalid); web login rejected at the *password* step for `polyvis` — which is the **org**, not the user, and the user is `pjsgloam` since the u2o rename; Touch ID unavailable on this Mac; no recovery prompt offered. The namespace itself is intact and unowned by anyone else: `maintainers: [pjsgloam]`, both packages present, `latest`/`alpha` both `0.1.0-alpha.1` |
+| who can log in, and where | ✓ **web session** 2027-01-01, as `pjsgloam` — not `polyvis`, which is the org (`u2o` renamed the user). The password lives in the operator's password manager; the **recovery codes stay in `skate`**, and the two stores own different secrets on purpose. ✗ **no CLI token**, deliberately: `npm whoami` still answers 401, and it should — everything this location still needs is a browser operation (`dist-tags`, trusted publishing), and the token route is the one being withdrawn. Do not `npm login` to unlock a task that does not need it |
 | this account's role | ✓ `npm org ls polyvis` → `pjsgloam - owner`; `npm access list packages @polyvis` → `amalfa: read-write`, 2026-11-30 |
 
 ◆ The org row is a **screen, not a lookup**: no registry field distinguishes an
@@ -264,6 +264,12 @@ Code* — and regenerating **invalidates every previous code**, so regenerate on
 when the old set is lost, then save the new one before closing the tab.
 
 ### Measured 2027-01-01 — the ladder, not another login attempt
+
+*(Resolved the same day: the login was the old name. `pjsgloam` works, the password
+is in the operator's password manager, and the ladder below is kept because the
+order it states — name, then reset, then device, then a code — is what turned three
+failures into one success.)*
+
 
 Three failed logins in a row are not a credential problem, they are a decision
 point. What this location actually has, verified from outside on the day: the
