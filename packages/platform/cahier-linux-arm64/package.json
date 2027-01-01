@@ -1,6 +1,6 @@
 {
   "name": "@polyvis/cahier-linux-arm64",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "cahier — the compiled binary for linux arm64",
   "license": "MIT",
   "repository": {
