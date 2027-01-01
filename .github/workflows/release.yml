@@ -148,9 +148,15 @@ jobs:
       # package's OWN version rather than remembered, or shared: the card is a
       # stable 0.1.0 while okuda is an alpha, and a single shared tag would put
       # the card on `alpha` and leave `latest` unset for it.
+      # **No `NODE_AUTH_TOKEN` on either publish step.** A token here would be the
+      # only credential CI ever uses, which is the posture `PLY-NPM-COMMISSIONING`
+      # abandons: OIDC via `id-token: write` and the package's trusted publisher,
+      # or no publish. Removing it is also honest about the state — the CLI token on
+      # the operator's machine stopped authenticating on 2027-01-01, and the
+      # bypass-2FA route loses direct publish around this date by its own schedule.
+      # A version that has not been through a trusted publisher now fails loudly
+      # rather than succeeding through a secret nobody audits.
       - name: testcard (only if this version is unpublished)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           cd packages/testcard
           # The name is read from the manifest, never typed here: a hardcoded
@@ -166,8 +172,6 @@ jobs:
           fi
 
       - name: okuda
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           n="$(bun -e 'console.log(require("./package.json").name)')"
           v="$(bun -e 'console.log(require("./package.json").version)')"

@@ -7,7 +7,7 @@ A terminal markdown viewer built on `Bun.markdown`. Named for Michael Okuda — 
 The alpha runs from source under Bun (`>=1.4.0`):
 
 ```sh
-bunx okuda README.md
+bunx @polyvis/okuda@alpha README.md     # the only published version is an alpha
 ```
 
 Or compile a single binary, which needs no runtime at all:
