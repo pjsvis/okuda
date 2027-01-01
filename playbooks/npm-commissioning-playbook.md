@@ -45,7 +45,7 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
 | trusted publishing | ☐ not configured — deliberately, it expires in two days |
-| this machine's login | ✓ `pjsgloam`, logged in 2026-11-30 — the same command answered 401 four days earlier, so **read it per session and never remember it** |
+| this machine's login | ✗ **measured 2027-01-01: no working credential.** CLI `npm dist-tag rm` → `E401` (token invalid); web login rejected at the *password* step for `polyvis` — which is the **org**, not the user, and the user is `pjsgloam` since the u2o rename; Touch ID unavailable on this Mac; no recovery prompt offered. The namespace itself is intact and unowned by anyone else: `maintainers: [pjsgloam]`, both packages present, `latest`/`alpha` both `0.1.0-alpha.1` |
 | this account's role | ✓ `npm org ls polyvis` → `pjsgloam - owner`; `npm access list packages @polyvis` → `amalfa: read-write`, 2026-11-30 |
 
 ◆ The org row is a **screen, not a lookup**: no registry field distinguishes an
@@ -262,6 +262,36 @@ loop feel like a wormhole.
 Modify 2FA → **Manage Recovery Codes** shows the set and offers *Regenerate
 Code* — and regenerating **invalidates every previous code**, so regenerate only
 when the old set is lost, then save the new one before closing the tab.
+
+### Measured 2027-01-01 — the ladder, not another login attempt
+
+Three failed logins in a row are not a credential problem, they are a decision
+point. What this location actually has, verified from outside on the day: the
+scope is intact (`maintainers: [pjsgloam]`, both packages, `latest` and `alpha`
+both on `0.1.0-alpha.1`), the vault still holds `npm_recovery_code`, and the
+machine has no valid token.
+
+**Order, cheapest first — and the first step is a name, not a factor:**
+
+1. **`pjsgloam`, or the account email — never `polyvis`.** `polyvis` is the
+   *organisation*; the u2o move renamed the user, and this file's own section says
+   so ("the username changes — the account you log in with is not the name you
+   typed"). A rejected login is most often the old name typed out of habit.
+2. **If the password is genuinely lost:** `https://www.npmjs.com/forgot`, which is
+   email-verified — the registered address is on the account.
+3. **If the factor is the blocker:** the passkey lives in **iCloud Keychain**, so a
+   *different* device signed into the same Apple ID can answer it ("use a device
+   nearby"); failing that, **one recovery code** from `skate`, which starts the
+   72-hour hold.
+4. **Do not regenerate the codes** to get in. A set is trusted by provenance, and
+   regenerating voids the survivors.
+
+◆ **The hold is why the order matters.** Tag operations, trusted publishers and
+org membership are all blocked for 72 hours after a recovery-code login, so
+anything that must happen *now* has to happen **before** the code, or wait three
+days. And the first thing after a working session is not a publish: it is the
+second factor this account does not have (a hardware key), because the one it has
+is a property of one Mac and its Apple ID — which is what this row measured.
 
 ### The ladder when the device is gone
 
