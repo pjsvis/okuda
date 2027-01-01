@@ -41,10 +41,10 @@ lookup or a screen, the ✓ rows were checked, and no row is left at ⸮.
 |---|---|
 | the scope `@polyvis` | ✓ an **organisation**, and two packages now live under the scope — `@polyvis/okuda@0.1.0-alpha.1`, `@polyvis/testcard@0.1.0` |
 | who owns it | ✓ the org page, 2026-11-26: one package (`amalfa`) and **one member** (`pjsgloam`) |
-| this tree's packages | ✓ **published 2026-11-30, BOOTSTRAP by hand** — okuda on `alpha`, testcard on `latest`; every name was free before it |
+| this tree's packages | ✓ `@polyvis/okuda@0.1.0-alpha.2` **published by CI under OIDC** (2027-01-01) on `alpha`; `latest` still names the deprecated `0.1.0-alpha.1` until it is moved. `@polyvis/testcard@0.1.0` remains the 2026-11-30 bootstrap publish, on `latest` |
 | the second factor | ✓ enabled; 1 key, and it is the **platform authenticator** — Touch ID, not a token |
 | recovery codes | ✓ the whole set, 5 codes, in `skate` as `npm_recovery_code`; count matched the page, 2026-11-25 |
-| trusted publishing | ☐ not configured — deliberately, it expires in two days |
+| trusted publishing | ✓ **`@polyvis/okuda` validated 2027-01-01** by the first CI publish (`0.1.0-alpha.2`, `_npmUser: GitHub Actions`, attestation recorded). ☐ `@polyvis/testcard` pending, and it **cannot** validate by re-running: its `0.1.0` is already published, its step skips, and validation needs a publish. Let that config expire and recreate it when testcard is next released |
 | who can log in, and where | ✓ **web session** 2027-01-01, as `pjsgloam` — not `polyvis`, which is the org (`u2o` renamed the user). The password lives in the operator's password manager; the **recovery codes stay in `skate`**, and the two stores own different secrets on purpose. ✗ **no CLI token**, deliberately: `npm whoami` still answers 401, and it should — everything this location still needs is a browser operation (`dist-tags`, trusted publishing), and the token route is the one being withdrawn. Do not `npm login` to unlock a task that does not need it |
 | this account's role | ✓ `npm org ls polyvis` → `pjsgloam - owner`; `npm access list packages @polyvis` → `amalfa: read-write`, 2026-11-30 |
 
