@@ -1,7 +1,10 @@
 ---
 date: 2026-11-01
 kind: letter — outbound, to the maintainers of Ghostty
-status: draft — not sent; the operator sends, and may cut anything
+status: draft — not sent; the operator sends, and may cut anything. Deferred
+  2026-12-30: raised through a discussion channel rather than a bug report, on
+  the same posture as the Rex item (whose forum invitation is pending) — a
+  question with a reproduction, not an issue dressed as one
 ---
 
 # To Ghostty: `minimum-contrast` is the right instinct and the wrong lever

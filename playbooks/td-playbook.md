@@ -53,6 +53,24 @@ If the task is already claimed by another session, comment requesting handover:
 td comment td-abc123 "I'd like to work on this — can you handoff?"
 ```
 
+## The premise carries its version
+
+**A task's description names the version and date it was measured against:**
+*"measured against X 1.0.2 on 2026-12-30"*. A record is only as good as its date,
+and the queue is the one store here that does not expire on its own — prose does
+not fail when the world moves, so a retired premise sits in the description
+looking like a fact.
+
+Measured 2026-12-30: two P1s had been worked for six weeks from *"Rex does not
+answer `OSC 10`/`OSC 11`"* — true of Rex Beta 0.1.0, false of 1.0.2, which answers
+in a millisecond and restores byte-exactly. Nothing in the pipeline could catch it;
+the premise was retired by a version bump and the task went on asserting it. The
+version in the description is what makes that checkable by the next reader instead
+of remembered by this one.
+
+The rule for a receipt is the same: a number without the build it came from is a
+sentence about the past wearing the present tense.
+
 ## Progress Logging
 
 After substantive changes, log progress. **Use the structured flags** — they build the timeline future sessions read to avoid re-litigating decisions and to surface blockers:

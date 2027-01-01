@@ -18,6 +18,14 @@ A terminal markdown viewer built on `Bun.markdown`, rendering mermaid fences via
 
 okuda renders what this workflow generates: headers, loose lists, loose tables, code fences, mermaid→ASCII, inline styles, word wrap. Full CommonMark compliance, interactive TUIs, and HTML pipelines are explicitly out of scope (`docs/2026-08-20-origin-doc.md`).
 
+**Bidirectional text is out of scope.** Affirmed 2026-12-30, having checked that
+no earlier agreement existed: the corpus is English; the language work this tree
+did was **cell width** (CJK, emoji, combining diacritics — `src/width.ts`) and
+direction is a different axis. No host we qualify supports bidi (kitty documents
+its absence; a word-reordered document is not a rendered document), and direction
+is the terminal's to apply or refuse. An RTL document may render reordered, and
+that is a stated limit rather than a supported feature.
+
 **Three concerns, three owners** — the operating principle for any scope question:
 
 1. **Compositing** (where the text comes from) belongs to the environment. okuda never composites; the filesystem is the message bus, and any tool that writes markdown to a file is already a compositor, without an API.
