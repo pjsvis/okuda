@@ -1,25 +1,3 @@
-It is thoroughly "First Temporal Directive" adjacent. In any distributed or stateful machine, temporal entanglement is the root of almost every catastrophic bug: race conditions, buffer overruns, dropped frames, stale caches, and lock contention.
-
-The moment you parameterize cadence and declare that **the interval between events $\Delta t$ has zero bearing on state correctness**, you enforce temporal hygiene across the entire stack.
-
-Here is the operational breakdown of why treating cadence as an invariant parameter and work units as pure sequential text strings establishes this directive, followed by the complete discussion document ready for your ledger.
-
----
-
-### The Operational Thesis: Cadence Decoupling
-
-* **Temporal Independence:** A state machine should not care if an actuation takes 2 milliseconds or 2 days. If correctness depends on timing windows, you don't have a state machine—you have a race condition waiting to detonate.
-
-
-* **Sequential Work Units as Atomic Commits:** Processing text strings sequentially turns every command into an isolated transaction. No concurrent mutation of the same plane; no competing read-modify-write loops.
-
-
-* **The "First Temporal Directive":** *No component shall impose its temporal cadence upon another.* Ingress speaks at human speed; GLoam idles at zero speed; TTS reads at sprint speed ($2.5\times$); terminal grids refresh at display speed. The filesystem message bus absorbs the differential without backpressure or state drift.
-
-
-
----
-
 # The First Temporal Directive: Cadence Parameterization, Static Idle, and Sequential Work Units
 
 ## 1. Operational Thesis & The Temporal Directive
