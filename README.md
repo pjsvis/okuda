@@ -20,6 +20,13 @@ Mermaid fences are piped to the `mermaid-to-md` engine, which is the one externa
 dependency and is optional: absent, a fence degrades to a one-line reason instead
 of art, and nothing else changes.
 
+**Terminals.** Rendered and measured in Ghostty, the Rex app's terminal and Apple
+Terminal; Herdr is qualified as a pane host. **kitty** is qualified for
+left-to-right text only — it does not implement bidirectional text, so an RTL
+document can be reordered there — and its `text_composition_strategy` makes the
+same 24-bit colours read brighter than Ghostty's. The receipts and the reasons are
+in DEPENDENCIES.md.
+
 ## Why
 
 Glow enforces CommonMark tight-list rules that collapse list items, ignores soft returns, renders Mermaid diagrams as raw code fences, and draws cramped tables. 
