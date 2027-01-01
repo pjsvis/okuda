@@ -79,9 +79,10 @@ briefs: [BRF-OWN-SURFACE]
 - **The visual proof is the operator's.** The pty harness proves the bytes and
   their order; whether the page *looks* right with the light card on a white host
   is one launch, and the receipt is what to read if it does not.
-- **`latest` still points at an alpha** on `@polyvis/okuda` (`npm dist-tag rm`
-  pending, the trusted-publishers task), and the trusted publishers are unconfigured — both wait
-  on a version bump and a tag, because the config expires two days after it is
-  made.
+- **`latest` still points at an alpha** on `@polyvis/okuda`, and it cannot be
+  removed: `dist-tag rm latest` answers `400` (measured 2027-01-01). It is moved
+  by the first stable publish, so until then the README spells `@alpha` at the
+  install line. The trusted publishers are the remaining item; they want a version
+  bump and a tag, because the config expires two days after it is made.
 - **The epic's remaining item is the org's bus factor** (the second-member task): one member
   recovers no better than a user scope did.
