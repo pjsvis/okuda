@@ -20,7 +20,7 @@ import { annotateSource, appendReferences, deriveReferences, CLONE_TOKEN } from 
 
 import { cardFor, isShippedPalette } from "./card";
 import { askPair, terminalPorts } from "./surface-read";
-import { hostFacts, receipt, surfacePlan, type SurfacePlan } from "./surface-plan";
+import { altScroll, hostFacts, receipt, surfacePlan, type SurfacePlan } from "./surface-plan";
 import { cloneArgs, editArgs, resolveEditor, type EditHint } from "./clone";
 import { cahierArgs, resolveCahier } from "./cahier";
 import { headingSourceLine } from "./heading";
@@ -971,7 +971,7 @@ export async function runTui(opts: TuiOptions): Promise<void> {
   // Alt-scroll is the reader's own mode (ADR-031 dogfood: the launcher
   // used to own it, but direct `okuda --tui` and `just dogfood` enter
   // without the launcher — the wheel died at every non-launcher door).
-  process.stdout.write(ENTER_ALT + HIDE_CURSOR + "\x1b[?1007h");
+  process.stdout.write(ENTER_ALT + HIDE_CURSOR + altScroll(hostFacts(), true));
 
   // Main-document state (ADR-031) — declared before the first render,
   // which annotates from the map. The jump map belongs to the MAIN
@@ -1666,7 +1666,7 @@ export async function runTui(opts: TuiOptions): Promise<void> {
       // never shows a frame of our ground: fg, then bg, then the alt screen —
       // the order `surfacePlan` emits and the probe verified on four hosts.
       if (owned) process.stdout.write(owned.leave.join(""));
-      process.stdout.write(SHOW_CURSOR + "\x1b[?1007l" + EXIT_ALT); // last byte of the window
+      process.stdout.write(SHOW_CURSOR + altScroll(hostFacts(), false) + EXIT_ALT); // last byte of the window
       // The receipt lands on the MAIN screen, after the alt screen, in
       // scrollback — where the eye already is and where the launcher's re-entry
       // cannot repaint over it. Owned-and-restored is one line; an inherited

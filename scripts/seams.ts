@@ -84,6 +84,7 @@ const POLICY: Policy[] = [
   { key: "surface-plan.ts env:TERM", rung: "declare", why: "the terminal family; the reply's spelling is checked, not assumed" },
   { key: "surface-plan.ts env:COLORTERM", rung: "declare", why: "capability, read beside TERM and never trusted alone" },
   { key: "surface-plan.ts env:TERM_PROGRAM", rung: "declare", why: "the app's own name — an app that proxies its panes is why the multiplexer test exists" },
+  { key: "surface-plan.ts env:KITTY_WINDOW_ID", rung: "declare", why: "kitty's own identity — the evidence that a pane marker above it is inherited furniture, not geography" },
   { key: "surface-plan.ts env:TMUX", rung: "declare", why: "presence is the refusal: a proxied reply describes a pane, not the glass" },
   { key: "surface-plan.ts env:STY", rung: "declare", why: "the same refusal, screen's marker" },
   { key: "surface-plan.ts env:HERDR_ENV", rung: "declare", why: "the same refusal, Herdr's marker" },

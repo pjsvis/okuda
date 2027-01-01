@@ -50,6 +50,11 @@ export interface HostEnv {
   HERDR_PANE_ID?: string | undefined;
   ZELLIJ?: string | undefined;
   WEZTERM_PANE?: string | undefined;
+  /** Set by kitty itself when kitty is the emulator in front of us. An
+   *  *identity*, not furniture: kitty answers its own OSC queries and does not
+   *  proxy them to a host above it, which makes it the evidence that an inherited
+   *  multiplexer marker is history rather than geography (measured 2026-12-30). */
+  KITTY_WINDOW_ID?: string | undefined;
 }
 
 /** What the host answered, byte-for-byte. The strings are kept, not their parse:
@@ -104,17 +109,48 @@ export function hostFacts(): HostEnv {
     HERDR_PANE_ID: process.env.HERDR_PANE_ID,
     ZELLIJ: process.env.ZELLIJ,
     WEZTERM_PANE: process.env.WEZTERM_PANE,
+    KITTY_WINDOW_ID: process.env.KITTY_WINDOW_ID,
   };
 }
 
-/** The hosts whose answers cannot be trusted to describe the outermost glass. */
+/** The hosts whose answers cannot be trusted to describe the outermost glass.
+ *
+ *  **A marker is evidence only while it is geography, and environment variables
+ *  are inherited furniture.** Measured 2026-12-30: a kitty window launched from a
+ *  Herdr pane's shell reports `TERM=xterm-kitty` with `TERM_PROGRAM=herdr` and
+ *  `HERDR_ENV` set, answers `OSC 11;?` in 1 ms and honours the set byte-exactly —
+ *  and this function refused to own it, so Gloam ran in kitty with the host's
+ *  ground. The reply was the glass; the marker described a shell three processes
+ *  away.
+ *
+ *  So the order matters, and it is not a list of favourites:
+ *
+ *   1. **A multiplexer that intercepts OSC always counts** — `tmux`, `screen`,
+ *      `zellij` sit above the emulator and answer in its stead, whatever is set
+ *      below them (`KITTY_WINDOW_ID` under `$TMUX` is still a proxied reply).
+ *   2. **An emulator that answers for itself settles it** — `KITTY_WINDOW_ID` is
+ *      set by kitty about kitty, and kitty does not forward the query upward.
+ *   3. **Otherwise the pane markers describe a compositor above us** — Herdr over
+ *      Ghostty is the case this list was written for, and it still refuses. */
 export function multiplexer(host: HostEnv): string | null {
   if (host.TMUX) return "tmux";
   if (host.STY) return "screen";
-  if (host.HERDR_ENV || host.HERDR_PANE_ID) return "herdr";
   if (host.ZELLIJ) return "zellij";
+  if (host.KITTY_WINDOW_ID) return null; // kitty answered for itself: the reply is the glass
+  if (host.HERDR_ENV || host.HERDR_PANE_ID) return "herdr";
   if (host.WEZTERM_PANE) return "wezterm";
   return null;
+}
+
+/** **Mode 1007 (alternate scroll) is a courtesy, not a contract.** It turns wheel
+ *  events into arrow keys while the alt screen is up — nice, not load-bearing —
+ *  and a host that does not know it logs a parse error on every write (kitty:
+ *  `Unsupported screen mode: 1007 (private)`, measured 2026-12-30, once per
+ *  alternate-screen transition). So it is written only where it is a mode of the
+ *  family that implements it, and never where the host says otherwise. */
+export function altScroll(host: HostEnv, on: boolean): string {
+  if (host.KITTY_WINDOW_ID) return ""; // kitty does not implement 1007 and says so in its log
+  return on ? "\x1b[?1007h" : "\x1b[?1007l";
 }
 
 /** `rgb:R/G/B` with each channel 1–4 hex digits, or `#rrggbb`. Both spellings are

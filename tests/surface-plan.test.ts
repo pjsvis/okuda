@@ -10,6 +10,7 @@ import {
   surfacePlan,
   surfaceRefusal,
   receipt,
+  altScroll,
   type Host,
 } from "../src/surface-plan";
 
@@ -137,5 +138,40 @@ describe("surface-plan — the closing receipt", () => {
     const plan = surfacePlan(GOOD, PAIR);
     expect(receipt(plan, PAIR)).not.toContain("MATCH");
     expect(plan.leave.join("")).toBe(`${ESC}]10;${GOOD.reply!.fg}${ST}${ESC}]11;${GOOD.reply!.bg}${ST}`);
+  });
+});
+
+describe("surface-plan — a marker is evidence only while it is geography", () => {
+  // Measured 2026-12-30: a kitty window launched from a Herdr pane's shell carries
+  // HERDR_ENV and TERM_PROGRAM=herdr, answers OSC 11;? in 1ms and restores
+  // byte-exactly. Refusing it left Gloam running on the host's ground in a
+  // terminal that had offered its own.
+  test("kitty under an inherited Herdr marker owns the glass", () => {
+    expect(multiplexer({ TERM: "xterm-kitty", TERM_PROGRAM: "herdr", HERDR_ENV: "1", KITTY_WINDOW_ID: "3" })).toBeNull();
+  });
+
+  test("but an intercepting multiplexer still refuses, kitty or not", () => {
+    // tmux sits above the emulator and answers in its stead; the reply is a pane's.
+    expect(multiplexer({ TERM: "xterm-kitty", KITTY_WINDOW_ID: "3", TMUX: "/tmp/tmux-501/default,123,0" })).toBe("tmux");
+    expect(multiplexer({ KITTY_WINDOW_ID: "3", STY: "1234.pts-0.host" })).toBe("screen");
+    expect(multiplexer({ KITTY_WINDOW_ID: "3", ZELLIJ: "0" })).toBe("zellij");
+  });
+
+  test("the case this list was written for is unchanged", () => {
+    expect(multiplexer({ TERM: "xterm-ghostty", HERDR_ENV: "1", HERDR_PANE_ID: "pane-1" })).toBe("herdr");
+    expect(multiplexer({ TERM: "xterm-256color" })).toBeNull();
+  });
+});
+
+describe("surface-plan — 1007 is a courtesy, not a contract", () => {
+  test("written where the family implements it, and byte-identical to before", () => {
+    expect(altScroll({ TERM: "xterm-ghostty" }, true)).toBe("\x1b[?1007h");
+    expect(altScroll({ TERM: "xterm-ghostty" }, false)).toBe("\x1b[?1007l");
+  });
+
+  test("not written where the host does not know the mode", () => {
+    // kitty logs `Unsupported screen mode: 1007 (private)` on every write.
+    expect(altScroll({ TERM: "xterm-kitty", KITTY_WINDOW_ID: "3" }, true)).toBe("");
+    expect(altScroll({ TERM: "xterm-kitty", KITTY_WINDOW_ID: "3" }, false)).toBe("");
   });
 });

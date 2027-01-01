@@ -30,6 +30,7 @@ import {
   TIER_REGISTRIES,
 } from "./root";
 import { runTui } from "./tui";
+import { altScroll, hostFacts } from "./surface-plan";
 import { terminalCols, terminalRows } from "./width";
 
 /** Alt-screen enter/exit (BRF-LAUNCHER-FUT, return-edge fix). The reader
@@ -442,7 +443,7 @@ export async function runLauncher(opts: { query?: string } = {}): Promise<void> 
     process.stderr.write("gloam: fzf not found — see DEPENDENCIES.md\n");
     process.exit(1);
   }
-  process.stdout.write("\x1b[?1007h"); // alt-scroll on, one policy both surfaces
+  process.stdout.write(altScroll(hostFacts(), true)); // alt-scroll, one policy both surfaces
   // Enter + blank the session alt-screen up front so the FIRST round's
   // rg gap (rankedShortlistEntries) is a blank surface, not shell scrollback
   // — the launch-edge half of the same fix (BRF-LAUNCHER-FUT).
@@ -477,7 +478,7 @@ export async function runLauncher(opts: { query?: string } = {}): Promise<void> 
       // enter-before-read ordering fix in tui.ts; fzf's own ?1049h on
       // spawn is idempotent against this. Alt-scroll re-armed per round
       // because the reader released it on exit.
-      process.stdout.write(ENTER_ALT_SCREEN + "\x1b[2J\x1b[H" + "\x1b[?1007h");
+      process.stdout.write(ENTER_ALT_SCREEN + "\x1b[2J\x1b[H" + altScroll(hostFacts(), true));
       const files = rankedShortlistEntries(query, cwd);
       const pick = await pickFile(files, query, true);
       if (pick === null) break; // Esc / Ctrl-C in the picker
@@ -518,7 +519,7 @@ export async function runLauncher(opts: { query?: string } = {}): Promise<void> 
     // comment here — "the reader's own alt-screen exit is paired in tui.ts"
     // — described the return-edge FUT, now fixed by re-entering + clearing
     // each round.)
-    process.stdout.write("\x1b[?1007l" + EXIT_ALT_SCREEN);
+    process.stdout.write(altScroll(hostFacts(), false) + EXIT_ALT_SCREEN);
   }
 }
 
