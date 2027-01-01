@@ -117,9 +117,14 @@ how it stays true.
    and a disagreement in card or geometry is printed before any judgement about
    looks. **When the geometry agrees and the look still differs, the cause is
    outside the process**: the host's padding, its opacity, its contrast floor, its
-   font. Three of this tree's "the host looks different" reports in two days
-   resolved that way — a `window-padding-y` of 18, a contrast setting, and an
-   agent session that was itself running inside a pane host.
+   font, its **text composition** (how a renderer blends antialiased glyphs into
+   the background — kitty's `text_composition_strategy` is the switch, and it is
+   why the same 24-bit bytes can read *brighter* in one terminal than another).
+   Every one of this tree's "the host looks different" observations in two days
+   resolved that way — a `window-padding-y` of 18, a contrast floor, a brighter
+   text blend, and an agent session that was itself running inside a pane host.
+   **"Brighter" is not "a different palette"**: bytes can be identical and the
+   pixels differ, and no instrument here can see the second without a screenshot.
 
    **A side-by-side carries only the questions its font sizes allow.** At
    different sizes the comparison stays sound for *categorical* judgements —
